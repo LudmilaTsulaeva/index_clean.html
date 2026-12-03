@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хадэмар — Агротехкарта, Полив и Склад v7.0</title>
+<meta name="theme-color" content="#1b5e20">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍓</text></svg>">
+<style>
+:root {
+  --bg: #f8fafc; --card-bg: #ffffff; --text: #0f172a; --muted: #64748b; --border: #cbd5e1;
+  --primary: #0284c7; --primary-hover: #0369a1; --success: #16a34a; --success-bg: #dcfce7;
+  --warning: #d97706; --warning-bg: #fef3c7; --danger: #dc2626; --danger-bg: #fee2e2; --table-stripe: #f1f5f9;
+}
+body.dark {
+  --bg: #0f172a; --card-bg: #1e293b; --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+  --primary: #38bdf8; --primary-hover: #0284c7; --success: #22c55e; --success-bg: #14532d;
+  --warning: #f59e0b; --warning-bg: #78350f; --danger: #ef4444; --danger-bg: #7f1d1d; --table-stripe: #1e293b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+header { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.logo-title { font-size: 18px; font-weight: 700; color: var(--primary); }
+.logo-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+nav { display: flex; gap: 6px; background: var(--card-bg); padding: 8px 20px; border-bottom: 1px solid var(--border); overflow-x: auto; position: sticky; top: 0; z-index: 20; }
+.nav-btn { background: none; border: 1px solid transparent; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.nav-btn:hover { background: var(--table-stripe); color: var(--text); }
+.nav-btn.active { background: var(--primary); color: #fff; }
+main { max-width: 1240px; margin: 18px auto; padding: 0 14px; }
+.card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+.table-wrap { overflow-x: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: var(--table-stripe); font-weight: 600; color: var(--muted); }
+.btn { background: var(--primary); color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.btn:hover { background: var(--primary-hover); }
+.btn-sec { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-sec:hover { background: var(--table-stripe); }
+.btn-sm { padding: 4px 8px; font-size: 11px; }
+.btn-xs { padding: 2px 5px; font-size: 10px; border-radius: 4px; }
+.btn-danger { background: var(--danger); color: #fff; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; user-select: none; border: none; }
+.badge-plan { background: var(--warning-bg); color: var(--warning); }
+.badge-fact { background: var(--success-bg); color: var(--success); }
+.badge-warn { background: var(--danger-bg); color: var(--danger); }
+input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px 9px; border-radius: 6px; font-size: 12px; }
+.f-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+.f-row input { width: 110px; text-align: right; }
+.stat-box { padding: 12px; border-radius: 8px; background: var(--table-stripe); border: 1px solid var(--border); text-align: center; }
+.stat-box .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+.tank-box { margin-bottom: 14px; padding: 12px; border-radius: 8px; border-left: 4px solid var(--primary); background: var(--table-stripe); }
+.tank-box.tank-b { border-left-color: var(--success); }
+.tank-box.tank-c { border-left-color: var(--warning); }
+.tank-name { font-weight: 700; margin-bottom: 8px; font-size: 13px; }
+#printArea{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#fff;color:#000;overflow:auto;padding:18px;font-family:Arial,sans-serif;font-size:12px;}
+#printArea .pa-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:10px;background:#f1f5f9;border-radius:8px;}
+#printArea table{width:100%;border-collapse:collapse;}
+#printArea th,#printArea td{border:1px solid #888;padding:5px 7px;text-align:left;color:#000;}
+#printArea th{background:#eee;}
+#printArea td.n{text-align:right;white-space:nowrap;}
+@media print{
+  body.printing > *:not(#printArea){display:none!important;}
+  #printArea{position:static;overflow:visible;padding:0;}
+  #printArea .pa-bar{display:none!important;}
+  @page{size:A4 portrait;margin:10mm;}
+}
+#toastBox{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:10000;max-width:90%;box-shadow:0 4px 16px rgba(0,0,0,.3);}
+.hv-note{font-size:11px;color:var(--muted);}
+main>section{display:none!important}
+main>section.on{display:block!important}
+#mixModal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.55);z-index:9000;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px;}
+.mx-box{background:var(--card-bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:16px;width:100%;max-width:1040px;box-shadow:0 10px 40px rgba(0,0,0,.35);}
+.mx-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;}
+.mx-meta label{font-size:11px;color:var(--muted);display:block;margin-bottom:3px;}
+.mx-meta input,.mx-meta select{width:100%;}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo-title">🍓 ХАДЭМАР v7.0 — Агротехкарта, Полив и Склад</div>
+    <div class="logo-sub">17 152 куста (0.31 га) • Зал 1 (3712 кап.) • Зал 2 (4864 кап.) • Flevo Berry</div>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:6px;background:var(--bg);padding:3px 8px;border-radius:6px;border:1px solid var(--border);font-size:11px;">
+      <span id="cloudStatusBadge" style="cursor:pointer;font-weight:600;display:flex;align-items:center;gap:4px;" onclick="promptCloudUrl()">
+        <span id="cloudDot">⚪</span> <span id="cloudText">Google Cloud</span>
+      </span>
+      <span id="cloudTime" style="color:var(--muted);font-size:10px;"></span>
+      <button class="btn btn-sec btn-sm" style="padding:2px 6px;font-size:11px;" onclick="syncFromCloudManual()">🔄 Из облака</button>
+      <button class="btn btn-sec btn-sm" style="padding:2px 6px;font-size:11px;" onclick="syncToCloudManual()">☁️ В облако</button>
+      <button class="btn btn-sec btn-sm" style="padding:2px 5px;font-size:11px;" onclick="promptCloudUrl()">⚙️</button>
+    </div>
+    <button class="btn btn-sec btn-sm" onclick="exportFullBackup()">💾 Сохранить базу</button>
+    <button class="btn btn-sec btn-sm" onclick="document.getElementById('backupFileInput').click()">📂 Загрузить базу</button>
+    <input type="file" id="backupFileInput" accept=".json" style="display:none;" onchange="importFullBackup(event)">
+    <button class="btn btn-sec btn-sm" onclick="toggleTheme()">🌓 Тема</button>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="setTab('cal')">📅 План / Факт обработок</button>
+  <button class="nav-btn" onclick="setTab('tanks')">🧪 Замесы питания (1:100)</button>
+  <button class="nav-btn" onclick="setTab('water')">💧 Полив и Дренаж</button>
+  <button class="nav-btn" onclick="setTab('jour')">📜 Журнал списаний</button>
+  <button class="nav-btn" onclick="setTab('mix')">⚗️ Калькулятор баков</button>
+  <button class="nav-btn" onclick="setTab('stock')">📦 Склад и Закупки</button>
+  <button class="nav-btn" onclick="setTab('rules')">🐝 Регламент и Шмели</button>
+  <button class="nav-btn" onclick="setTab('harvest')">🍓 Учёт урожая</button>
+</nav>
+<!-- --- КОНЕЦ ЧАСТИ 1 --- -->
+<main>
+  <!-- ВКЛАДКА 1: КАЛЕНДАРЬ ОБРАБОТОК (БЕЗ ЗАМЕСОВ) -->
+  <section id="pane_cal" class="on">
+    <div class="card">
+      <div class="card-title">
+        <span>📋 План / Факт обработок и биозащиты</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btnFltAll" onclick="filterCal('ALL')">Все (<span id="cntAll">0</span>)</button>
+          <button class="btn btn-sec btn-sm" id="btnFltPlan" onclick="filterCal('ПЛАН')">План (<span id="cntPlan">0</span>)</button>
+          <button class="btn btn-sec btn-sm" id="btnFltFact" onclick="filterCal('ФАКТ')">Факт (<span id="cntFact">0</span>)</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="calSearch" placeholder="Поиск по препарату или цели..." style="width:210px;" oninput="renderCal()">
+        <select id="calWayFilter" onchange="renderCal()" style="width:140px;">
+          <option value="ALL">Способ: Все</option>
+          <option value="Лист">🌱 Лист</option>
+          <option value="Капля">💧 Капля</option>
+          <option value="Био">🐝 Энтомофаги</option>
+        </select>
+        <button class="btn btn-sm" onclick="newUnplanned(false)">➕ Новая обработка</button>
+        <div style="margin-left:auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:var(--bg); padding:4px 8px; border-radius:6px; border:1px solid var(--border);">
+          <span style="font-size:11px; color:var(--muted); font-weight:600;">Период на экране и печать:</span>
+          <input type="date" id="calExpFrom" style="font-size:11px; padding:3px 6px;" onchange="renderCal()">
+          <span style="font-size:11px; color:var(--muted);">—</span>
+          <input type="date" id="calExpTo" style="font-size:11px; padding:3px 6px;" onchange="renderCal()">
+          <button class="btn btn-sm btn-sec" onclick="clearCalPeriod()" title="Показать все даты">✕ Сброс</button>
+          <button class="btn btn-sm" style="background:var(--success);" onclick="printBrigadierPlan()">🖨️ Печать для бригадира</button>
+          <button class="btn btn-sm btn-sec" onclick="exportCalCsv()">📥 CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:120px;">Дата</th>
+              <th>Препарат / Баковая смесь</th>
+              <th>Цель / Способ</th>
+              <th>Норма / Дозировка</th>
+              <th style="width:105px;text-align:center;">Статус</th>
+              <th>Складской эффект</th>
+              <th style="width:185px;text-align:center;">Состав и Повтор</th>
+            </tr>
+          </thead>
+          <tbody id="calBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- НОВАЯ ВКЛАДКА: ЕЖЕНЕДЕЛЬНЫЕ ЗАМЕСЫ ПИТАНИЯ (1:100) -->
+  <section id="pane_tanks">
+    <div class="card">
+      <div class="card-title">
+        <span>🧪 Еженедельные замесы основного питания (маточники 1:100)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="newUnplanned(true)">➕ Новый замес питания</button>
+          <button class="btn btn-sec btn-sm" onclick="printTanksPlan()">🖨️ Печать графика замесов</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        Здесь собраны все еженедельные замесы маточных баков (А + Б + Кислота) отдельно от обработок защиты. Нажмите <b>ПЛАН ↻</b> при замешивании бака, чтобы списать удобрения со склада.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:120px;">Дата</th>
+              <th>Замес / Фаза питания</th>
+              <th>Объём / Способ</th>
+              <th>Состав компонентов на замес</th>
+              <th style="width:105px;text-align:center;">Статус</th>
+              <th style="width:165px;text-align:center;">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="tanksBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА 2: ПОЛИВ И ДРЕНАЖ -->
+  <section id="pane_water">
+    <div class="card">
+      <div class="card-title">
+        <span id="waterFormTitle">💧 Ввод и корректировка суточного замера</span>
+        <button class="btn btn-sec btn-sm" id="btnCancelEdit" style="display:none" onclick="cancelWaterEdit()">Отмена редактирования</button>
+      </div>
+      <div style="padding:10px; background:var(--table-stripe); border-radius:6px; font-size:12px; margin-bottom:14px;" id="radHint">Режим радиации: расчет...</div>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px;">Дата замера</label><input type="date" id="wDate" style="width:100%;"></div>
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px;">Радиация (Дж/см²)</label><input type="number" id="wRad" value="350" style="width:100%;" oninput="calcWaterForm()"></div>
+        <div style="display:flex;align-items:flex-end;"><button class="btn" id="btnSaveWater" style="width:100%;justify-content:center;" onclick="saveWaterRow()">💾 Записать замер</button></div>
+      </div>
+      <div class="grid-2">
+        <div style="border:1px solid var(--border);border-radius:8px;padding:12px;">
+          <div style="font-weight:700;margin-bottom:10px;font-size:13px;color:var(--primary);">Зал 1 (3712 кап., контр. ряд 232 кап.)</div>
+          <div class="f-row"><span>Подача на капельницу, мл:</span><input type="number" id="z1ml" value="140" oninput="calcWaterForm()"></div>
+          <div class="f-row"><span>Дренаж контр. ряда, л:</span><input type="number" step="0.1" id="z1dr" value="7.5" oninput="calcWaterForm()"></div>
+          <div class="f-row"><span>EC дренажа (цель 1.8–2.1):</span><input type="number" step="0.01" id="z1ec" value="1.95"></div>
+          <div class="f-row"><span>pH дренажа (цель 5.7–6.1):</span><input type="number" step="0.01" id="z1ph" value="5.90"></div>
+          <div style="background:var(--table-stripe);padding:8px;border-radius:6px;font-size:12px;margin-top:8px;">
+            <div>Вылив на 16 рядов: <b id="z1Total">0</b> л · Полив контр. ряда: <b id="z1Ctr">0</b> л</div>
+            <div>Дренаж: <b id="z1Pct" style="font-size:14px;">0%</b> <span class="badge" id="z1Badge">Норма</span></div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:8px;padding:12px;">
+          <div style="font-weight:700;margin-bottom:10px;font-size:13px;color:var(--primary);">Зал 2 (4864 кап., контр. ряд 304 кап.)</div>
+          <div class="f-row"><span>Подача на капельницу, мл:</span><input type="number" id="z2ml" value="140" oninput="calcWaterForm()"></div>
+          <div class="f-row"><span>Дренаж контр. ряда, л:</span><input type="number" step="0.1" id="z2dr" value="9.8" oninput="calcWaterForm()"></div>
+          <div class="f-row"><span>EC дренажа (цель 1.8–2.1):</span><input type="number" step="0.01" id="z2ec" value="1.92"></div>
+          <div class="f-row"><span>pH дренажа (цель 5.7–6.1):</span><input type="number" step="0.01" id="z2ph" value="5.95"></div>
+          <div style="background:var(--table-stripe);padding:8px;border-radius:6px;font-size:12px;margin-top:8px;">
+            <div>Вылив на 16 рядов: <b id="z2Total">0</b> л · Полив контр. ряда: <b id="z2Ctr">0</b> л</div>
+            <div>Дренаж: <b id="z2Pct" style="font-size:14px;">0%</b> <span class="badge" id="z2Badge">Норма</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📈 Журнал поливов</span><button class="btn btn-sec btn-sm" onclick="exportWaterCsv()">📥 Скачать CSV</button></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Дата</th><th>Дж/см²</th><th>З1 Подача</th><th>З1 Дрен.</th><th>З1 %</th><th>З1 EC/pH</th><th>З2 Подача</th><th>З2 Дрен.</th><th>З2 %</th><th>З2 EC/pH</th><th style="text-align:right;"></th></tr></thead>
+          <tbody id="waterTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+<!-- --- КОНЕЦ ЧАСТИ 2 --- -->
+  <!-- ВКЛАДКА: ЖУРНАЛ СПИСАНИЙ -->
+  <section id="pane_jour">
+    <div class="card">
+      <div class="card-title">
+        <span>📜 Журнал фактических списаний препаратов и удобрений</span>
+        <button class="btn btn-sec btn-sm" onclick="exportJourCsv()">📥 Экспорт журнала в CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:100px;">Дата</th><th>Препарат / Операция</th><th style="width:130px;">Способ</th><th>Состав / Дозировка</th><th style="width:190px;text-align:right;">Списано (факт)</th><th style="width:95px;text-align:center;">Статус</th><th>Назначение</th></tr></thead>
+          <tbody id="jourBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА: КАЛЬКУЛЯТОР МАТОЧНЫХ РАСТВОРОВ + СВОЙ РЕЦЕПТ -->
+  <section id="pane_mix">
+    <div class="card">
+      <div class="card-title">
+        <span>⚗️ Калькулятор маточных растворов (А + Б + Кислота)</span>
+        <button class="btn btn-sm" style="background:var(--success);" onclick="toggleCustomRecipeBox()">➕ Добавить свой рецепт замеса</button>
+      </div>
+
+      <!-- ФОРМА СОЗДАНИЯ СВОЕГО РЕЦЕПТА -->
+      <div id="customRecipeBox" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:14px;">
+        <div style="font-weight:700;margin-bottom:8px;color:var(--primary);">➕ Новый рецепт маточного замеса (на 500 л)</div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px;">Название фазы / рецепта *</label><input type="text" id="crTitle" placeholder="Напр: Пик плодоношения (Калий+)" style="width:100%;"></div>
+          <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px;">Целевой EC</label><input type="text" id="crEc" value="1.8–2.0" style="width:100%;"></div>
+          <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px;">Целевой pH</label><input type="text" id="crPh" value="5.6–5.8" style="width:100%;"></div>
+        </div>
+        <div id="crRows"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-sec" onclick="addCustomRecipeRow()">+ Строка компонента</button>
+          <button class="btn btn-sm" onclick="saveCustomRecipe()">💾 Сохранить рецепт</button>
+          <button class="btn btn-sm btn-sec" onclick="toggleCustomRecipeBox()">Отмена</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div>
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px;">Фаза питания / Рецепт</label>
+          <select id="mixRecipe" style="width:100%;" onchange="renderMix()"></select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px;">Объем маточника, л</label>
+          <input type="number" step="50" id="mixVol" value="500" style="width:100%;" oninput="renderMix()">
+        </div>
+        <div style="display:flex;align-items:center;padding-top:16px;gap:8px;flex-wrap:wrap;">
+          <label style="font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="mixPhHigh" onchange="renderMix()"> <b>pH > 6.2 (+0.4 кг сульфат аммония)</b>
+          </label>
+          <button class="btn btn-xs btn-danger" id="btnDelCustomRec" style="display:none;" onclick="deleteCustomRecipe()">🗑️ Удалить рецепт</button>
+        </div>
+      </div>
+      <div id="mixContent"></div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА: СКЛАД И ЗАКУПКИ -->
+  <section id="pane_stock">
+    <div class="card">
+      <div class="card-title">
+        <span>📦 Складской учет и расчет дефицита</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" style="background:var(--warning);" onclick="setStockDateMode('14days')">⚠️ Дефицит на 14 дней</button>
+          <button class="btn btn-sec btn-sm" onclick="printPurchaseRegistry()">🖨️ Реестр закупки</button>
+          <button class="btn btn-sec btn-sm" onclick="exportPurchaseRegistryCsv()">📥 CSV</button>
+        </span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;background:var(--table-stripe);padding:10px 14px;border-radius:8px;margin-bottom:14px;flex-wrap:wrap;border:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label style="font-size:12px;font-weight:700;color:var(--primary);">📅 Расчет дефицита на дату:</label>
+          <input type="date" id="stockAsOfDate" style="font-weight:600;padding:5px 9px;" onchange="renderStock()">
+        </div>
+        <div style="font-size:12px;color:var(--muted);" id="stockDateHint">Учитываются списания и плановые обработки до выбранной даты</div>
+        <div style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn btn-sec btn-sm" onclick="setStockDateMode('today')">Сегодня</button>
+          <button class="btn btn-sec btn-sm" onclick="setStockDateMode('14days')">+14 дней</button>
+          <button class="btn btn-sec btn-sm" onclick="setStockDateMode('end_dec')">Конец дек.</button>
+          <button class="btn btn-sec btn-sm" onclick="setStockDateMode('season')">Весь сезон</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="stat-box"><div style="font-size:11px;color:var(--muted)">Всего позиций</div><div class="val" id="stTotal">0</div></div>
+        <div class="stat-box"><div style="font-size:11px;color:var(--danger)">Дефицит <span id="stDefDateLbl"></span></div><div class="val" id="stDefCount" style="color:var(--danger)">0</div></div>
+        <div class="stat-box"><div style="font-size:11px;color:var(--primary)">Сумма дозакупки на дату</div><div class="val" id="stDefSum" style="color:var(--primary)">0 ₽</div></div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
+        <input type="text" id="stSearch" placeholder="Поиск товара..." style="width:240px;" oninput="renderStock()">
+        <label style="font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="stOnlyDef" onchange="renderStock()"> Только дефицит</label>
+        <button class="btn btn-sm" style="margin-left:auto;background:var(--success);" onclick="openAddStockModal()">+ Купить новое удобрение / препарат</button>
+      </div>
+
+      <div id="addStockPanel" style="display:none;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:13px;color:var(--primary);">➕ Добавление / Закупка препарата на склад</strong>
+          <button class="btn btn-sm btn-sec" onclick="closeAddStockModal()">✕ Закрыть</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;font-size:12px;">
+          <div><label style="display:block;margin-bottom:4px;color:var(--muted);">Наименование *</label><input type="text" id="newStName" style="width:100%;"></div>
+          <div><label style="display:block;margin-bottom:4px;color:var(--muted);">Ед. изм.</label><select id="newStUnit" style="width:100%;"><option value="л">л</option><option value="кг">кг</option><option value="шт">шт</option><option value="уп.">уп.</option></select></div>
+          <div><label style="display:block;margin-bottom:4px;color:var(--muted);">Начальный остаток</label><input type="number" step="0.01" id="newStInit" value="0" style="width:100%;"></div>
+          <div><label style="display:block;margin-bottom:4px;color:var(--muted);">Закупка / Приход</label><input type="number" step="0.01" id="newStIncome" value="0" style="width:100%;"></div>
+          <div><label style="display:block;margin-bottom:4px;color:var(--muted);">План на сезон</label><input type="number" step="0.01" id="newStPlan" value="0" style="width:100%;"></div>
+          <div><label style="display:block;margin-bottom:4px;color:var(--muted);">Цена за ед. (₽)</label><input type="number" step="1" id="newStPrice" value="0" style="width:100%;"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-sm" style="background:var(--success);" onclick="submitNewStock()">💾 Сохранить</button>
+          <button class="btn btn-sm btn-sec" onclick="closeAddStockModal()">Отмена</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:30px;">№</th><th>Наименование</th><th style="width:45px;">Ед.</th><th style="width:75px;">Остаток</th><th style="width:75px;">Приход</th><th style="width:85px;">ФАКТ</th><th style="width:80px;">ПЛАН</th><th style="width:85px;">Прогноз</th><th style="width:75px;">Цена, ₽</th><th style="width:105px;">К закупке</th><th style="width:85px;"></th></tr></thead>
+          <tbody id="stockBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА: РЕГЛАМЕНТ И ШМЕЛИ -->
+  <section id="pane_rules">
+    <div class="card" style="border-left:4px solid var(--danger);"><div class="card-title" style="color:var(--danger);">⛔ КРИТИЧЕСКИЙ ЗАПРЕТ (ШМЕЛИ)</div><p style="font-size:13px;line-height:1.6;">Строжайше запрещены неоникотиноиды, фосфорорганика и синтетические пиретроиды: <b>Актара, Актеллик, Децис, Каратэ Зеон, Теппеки</b>. Окно работы шмелей: <b>+14…+28 °C</b>.</p></div>
+    <div class="card" style="border-left:4px solid var(--warning);"><div class="card-title" style="color:var(--warning);">⚠️ Совместимость в баковых смесях</div><p style="font-size:13px;line-height:1.6;"><b>Кальций (МИР Кальций Бор, Лебозол):</b> ЗАПРЕЩЕНО смешивать с сульфатами, фосфатами, Скудо и Силиплантом. <b>Силиплант:</b> строго СОЛО. <b>Азотная кислота:</b> вливать в воду ДО удобрений.</p></div>
+  </section>
+  <section id="pane_harvest">
+    <!-- КАРТОЧКИ KPI И ПРОГНОЗ -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 Сводка урожая, реализации и расчётов с покупателями</span>
+        <button class="btn btn-sm" onclick="copyAgroDailyReport()">📋 Отчёт агронома за день</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:10px;" id="hvKpiRow"></div>
+      <div id="hvForecastBox" style="background:var(--table-stripe);padding:8px 12px;border-radius:6px;font-size:12px;border-left:4px solid var(--primary);"></div>
+    </div>
+
+    <!-- ФОРМА ЗАПИСИ СБОРА / ОТГРУЗКИ / ВОЗВРАТА -->
+    <div class="card">
+      <div class="card-title">
+        <span id="hFormTitle">🍓 Новая запись: Сбор / Отгрузка / Возврат от сетей</span>
+        <button class="btn btn-sec btn-sm" id="hBtnCancel" style="display:none" onclick="cancelHarvestEdit()">Отмена</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Дата операции:</label><input type="date" id="hDate" style="width:100%;"></div>
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Объект / Зал:</label>
+          <select id="hObj" style="width:100%;" onchange="calcHarvestForm()">
+            <option value="Оба зала (17 152 куста)">Оба зала (17 152 куста)</option>
+            <option value="Зал 1 (7 424 куста)">Зал 1 (7 424 куста)</option>
+            <option value="Зал 2 (9 728 кустов)">Зал 2 (9 728 куста)</option>
+            <option value="Хутор Колос">Хутор Колос</option>
+          </select>
+        </div>
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Контрагент (покупатель):</label>
+          <div style="display:flex;gap:4px;">
+            <select id="hClient" style="flex:1;"></select>
+            <button class="btn btn-sm btn-sec" onclick="addNewClientPrompt()" title="Добавить нового контрагента">➕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ФАСОВКА КОРРЕКСАМИ (100/200/250/500 г) И ПРЯМОЙ ВЕС -->
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;">1. Фасовка коррексами (автопересчёт в кг и автосписание со склада тары) и прямой вес:</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;">
+          <div><label style="font-size:11px;color:var(--muted);display:block;">Коррекс 100 г (шт):</label><input type="number" min="0" id="hK100" value="0" style="width:100%;" oninput="calcHarvestForm()"></div>
+          <div><label style="font-size:11px;color:var(--muted);display:block;">Коррекс 200 г (шт):</label><input type="number" min="0" id="hK200" value="0" style="width:100%;" oninput="calcHarvestForm()"></div>
+          <div><label style="font-size:11px;color:var(--muted);display:block;">Коррекс 250 г (шт):</label><input type="number" min="0" id="hK250" value="0" style="width:100%;" oninput="calcHarvestForm()"></div>
+          <div><label style="font-size:11px;color:var(--muted);display:block;">Коррекс 500 г (шт):</label><input type="number" min="0" id="hK500" value="0" style="width:100%;" oninput="calcHarvestForm()"></div>
+          <div><label style="font-size:11px;color:var(--muted);display:block;">Ящиков / лотков (шт):</label><input type="number" min="0" id="hBoxes" value="0" style="width:100%;"></div>
+          <div><label style="font-size:11px;color:var(--muted);display:block;">Прямой вес 1 сорт (кг):</label><input type="number" step="0.01" min="0" id="hDirectKg" value="0" style="width:100%;" oninput="calcHarvestForm()"></div>
+        </div>
+        <div style="margin-top:6px;font-size:12px;color:var(--success);font-weight:700;" id="hCalcPreview">Итого 1 сорт: 0.00 кг (0 г/куст)</div>
+      </div>
+
+      <!-- КАЧЕСТВО, ЦЕНЫ, ВОЗВРАТ ОТ СЕТЕЙ И УСЛОВИЯ ОПЛАТЫ -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px;">
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Цена 1 сорта (₽/кг):</label><input type="number" step="1" min="0" id="hPrice1" value="500" style="width:100%;" oninput="calcHarvestForm()"></div>
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Некондиция / 2 сорт (кг):</label><input type="number" step="0.01" min="0" id="hKg2" value="0" style="width:100%;" oninput="calcHarvestForm()"></div>
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Цена 2 сорта (₽/кг):</label><input type="number" step="1" min="0" id="hPrice2" value="200" style="width:100%;" oninput="calcHarvestForm()"></div>
+        <div><label style="font-size:11px;font-weight:600;color:var(--danger);display:block;margin-bottom:3px;">Возврат сетей / Брак (кг):</label><input type="number" step="0.01" min="0" id="hReturnKg" value="0" style="width:100%;" oninput="calcHarvestForm()"></div>
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Форма оплаты:</label><select id="hPayForm" style="width:100%;"><option value="Безнал">🏦 Безнал</option><option value="Наличные">💵 Наличные</option></select></div>
+        <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Условия оплаты:</label><select id="hPayTerm" style="width:100%;"><option value="now">Оплата сразу</option><option value="defer8">Отсрочка (8 дней)</option></select></div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="hNote" placeholder="Примечание / причина возврата (если есть)..." style="flex:2;min-width:200px;">
+        <div style="font-size:13px;font-weight:700;" id="hMoneyPreview">Сумма отгрузки: 0 ₽</div>
+        <button class="btn" id="hBtnSave" style="background:var(--success);" onclick="saveHarvest()">💾 Записать отгрузку / сбор</button>
+      </div>
+    </div>
+
+    <!-- РЕЕСТР ОТГРУЗОК И КОНТРОЛЬ ОПЛАТ -->
+    <div class="card">
+      <div class="card-title">
+        <span>📒 Реестр сборов, отгрузок и расчётов с сетями</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <select id="hFilterClient" onchange="renderHarvest()" style="font-size:11px;"><option value="ALL">Все контрагенты</option></select>
+          <select id="hFilterPay" onchange="renderHarvest()" style="font-size:11px;"><option value="ALL">Все статусы оплаты</option><option value="UNPAID">⏳ Ожидают оплаты (Долг)</option><option value="PAID">✅ Оплачено</option></select>
+          <button class="btn btn-sec btn-sm" onclick="printHarvestRegistry()">🖨️ Печать реестра</button>
+          <button class="btn btn-sec btn-sm" onclick="exportHarvestCsv()">📥 CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Дата</th><th>Объект</th><th>Контрагент</th><th>1 сорт (фасовка)</th><th>2 сорт</th><th>Возврат</th><th>Сумма, ₽</th><th>Оплата / Срок</th><th>Статус</th><th></th></tr></thead>
+          <tbody id="harvestBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ВСТРОЕННЫЙ СКЛАД ТАРЫ И КОРРЕКСОВ -->
+    <div class="card">
+      <div class="card-title">
+        <span>📦 Склад тары и коррексов (автосписание по сборам + закупки)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" style="background:var(--success);" onclick="toggleTareMoveBox('in')">➕ Закупка тары (Приход)</button>
+          <button class="btn btn-sec btn-sm" onclick="toggleTareMoveBox('writeoff')">➖ Списание брака тары</button>
+          <button class="btn btn-sec btn-sm" onclick="addCustomTarePrompt()">+ Новая тара</button>
+          <button class="btn btn-sec btn-sm" onclick="printTarePurchaseRegistry()">🖨️ Печать реестра закупки тары</button>
+        </div>
+      </div>
+
+      <div id="tareMoveBox" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;">
+        <div style="font-weight:700;margin-bottom:8px;" id="tmTitle">➕ Закупка тары (Приход на склад)</div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div><label style="font-size:11px;color:var(--muted);">Дата:</label><input type="date" id="tmDate" style="width:100%;"></div>
+          <div><label style="font-size:11px;color:var(--muted);">Позиция тары:</label><select id="tmItem" style="width:100%;"></select></div>
+          <div><label style="font-size:11px;color:var(--muted);">Количество (шт.):</label><input type="number" min="1" id="tmQty" value="1000" style="width:100%;"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="tmNote" placeholder="Поставщик / № накладной или причина списания..." style="flex:1;">
+          <button class="btn btn-sm" onclick="saveTareMove()">💾 Провести</button>
+          <button class="btn btn-sm btn-sec" onclick="document.getElementById('tareMoveBox').style.display='none'">Отмена</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Наименование тары</th><th>Начальный остаток, шт</th><th>Закуплено (Приход), шт</th><th>Автосписание (сборы), шт</th><th>Списано (брак), шт</th><th>Текущий остаток, шт</th></tr></thead>
+          <tbody id="tareStockBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="mixModal"><div class="mx-box" id="mixBox"></div></div>
+<div id="printArea"></div>
+<div id="toastBox"></div>
+
+<script>
+const TABS = ['cal', 'tanks', 'water', 'jour', 'mix', 'stock', 'rules', 'harvest'];
+function setTab(tab) {
+  TABS.forEach(t => {
+    const el = document.getElementById('pane_' + t);
+    if (el) el.classList.toggle('on', t === tab);
+  });
+  document.querySelectorAll('nav .nav-btn').forEach((b, idx) => b.classList.toggle('active', TABS[idx] === tab));
+  if (tab === 'cal') renderCal();
+  if (tab === 'tanks') renderTanks();
+  if (tab === 'water') renderWater();
+  if (tab === 'jour') renderJournal();
+  if (tab === 'mix') { fillMixRecipeSelect(); renderMix(); }
+  if (tab === 'stock') renderStock();
+  if (tab === 'harvest') renderHarvest();
+}
+
+const INITIAL_CAL = [
+  {id:101, date:"2026-10-08", name:"Напитка матов: Бинал Экстра + Витариз + Бактофит", way:"Капля (напитка)", dose:"По схеме напитки", task:"Стартовое заселение кокоса", status:"ФАКТ", amt:5.0},
+  {id:102, date:"2026-10-10", name:"ПОСАДКА РАССАДЫ ХАДЭМАР (TRAY)", way:"Высадка", dose:"928 / 1 216 матов", task:"17 152 растения", status:"ФАКТ", amt:0},
+  {id:103, date:"2026-10-14", name:"Спринталга (0.5 л / 500 л разово)", way:"Капля", dose:"Разово в баке", task:"Стимуляция корнеобразования", status:"ФАКТ", amt:0.5},
+  {id:104, date:"2026-10-18", name:"Юниформ", way:"Капля", dose:"80 / 105 мл", task:"Стартовая защита корня", status:"ФАКТ", amt:0.185},
+  {id:105, date:"2026-10-26", name:"Ниссоран (5 мл / 10 л воды)", way:"Лист (оба зала)", dose:"Оба зала", task:"Блокировка яйцекладки клеща", status:"ФАКТ", amt:0.04},
+  {id:106, date:"2026-11-12", name:"Стрекар (вне плана, корневая)", way:"Капля (корневая)", dose:"540 + 700 мл", task:"Защита корня", status:"ФАКТ", amt:1.24},
+  {id:107, date:"2026-11-21", name:"Бинал Экстра 5% + Бактофит 0,7% + Прилипатель Энергия", way:"Лист (утро)", dose:"По норме", task:"Биозащита листа", status:"ФАКТ", amt:0.054},
+  {id:108, date:"2026-11-23", name:"МИР Кальций Бор + Прилипатель Энергия", way:"Лист (утро)", dose:"30 мл/10 л", task:"Кальциевая плотность", status:"ФАКТ", amt:0.58},
+  {id:109, date:"2026-11-28", name:"Выпуск энтомофагов: Афидиус + Свирский", way:"Заселение", dose:"По норме", task:"Стартовое заселение хищниками", status:"ФАКТ", amt:0},
+  {id:110, date:"2026-11-28", name:"Замес питания №1 (Цветение, Fe EDDHA 6%)", way:"Фертигация", dose:"500 л маточник", task:"Еженедельный замес", status:"ФАКТ", amt:0, tank:true}
+];
+
+const INITIAL_STOCK = [
+  {id:1, name:"Силиплант", unit:"л", init:1.5, arr:0, fact:0, plan:3.2, price:1100},
+  {id:2, name:"Фловабактерин", unit:"л", init:5.0, arr:0, fact:0, plan:8.5, price:850},
+  {id:3, name:"Бинал Экстра", unit:"л", init:21.0, arr:0, fact:0, plan:9.0, price:920},
+  {id:4, name:"FOLCROP SWEET", unit:"л", init:0.2, arr:0, fact:0, plan:1.5, price:3400},
+  {id:5, name:"Скудо", unit:"л", init:1.0, arr:0, fact:0, plan:2.0, price:2697},
+  {id:6, name:"МИР Кальций Бор", unit:"л", init:2.0, arr:0, fact:0, plan:4.5, price:1850},
+  {id:7, name:"FORCROP K 35", unit:"л", init:1.5, arr:0, fact:0, plan:4.0, price:2100},
+  {id:8, name:"Прилипатель Энергия", unit:"л", init:0.8, arr:5, fact:0, plan:1.2, price:2950},
+  {id:9, name:"Нитрат кальция (свежий)", unit:"кг", init:25.0, arr:0, fact:0, plan:120.0, price:115},
+  {id:10, name:"Нитрат калия (калиевая селитра)", unit:"кг", init:20.0, arr:0, fact:0, plan:85.0, price:175},
+  {id:11, name:"Сульфат калия", unit:"кг", init:50.0, arr:0, fact:0, plan:95.0, price:139},
+  {id:12, name:"Монофосфат калия", unit:"кг", init:50.0, arr:0, fact:0, plan:45.0, price:380},
+  {id:13, name:"Нитрат магния", unit:"кг", init:40.0, arr:0, fact:0, plan:60.0, price:140},
+  {id:14, name:"Сульфат аммония", unit:"кг", init:0.0, arr:0, fact:0, plan:5.0, price:118},
+  {id:15, name:"Хелат Fe 6% (EDDHA)", unit:"кг", init:6.0, arr:0, fact:0, plan:4.5, price:2400},
+  {id:16, name:"Хелат Fe 11% (DTPA)", unit:"кг", init:0.0, arr:0, fact:0, plan:8.0, price:2850},
+  {id:17, name:"Азотная кислота (HNO3)", unit:"л", init:13.0, arr:0, fact:0, plan:65.0, price:53}
+];
+
+const EXTRA_STOCK = [["Аквамарин 15","кг",0,160],["Актара порошок [ЗАПРЕТ: ШМЕЛИ]","кг",0.14,18860],["Актарофит","л",1,3500],["Актелик [ЗАПРЕТ: ШМЕЛИ]","л",0.3,4500],["Актисемо-Л","л",0.3,0],["Аминофол молибден","л",0.7,1100],["Борная кислота","кг",0.1,377],["Вертимек","л",0.6,2700],["Децис [ЗАПРЕТ: ШМЕЛИ]","л",0.08,4300],["Дифломайт","л",0.08,0],["Каратэ зеон [ЗАПРЕТ: ШМЕЛИ]","л",0.1,1298],["Кодафол 7-21-7","л",0.9,0],["Криодез","л",0,326],["Культимар","л",0,2500],["Лебозол кальций форте","л",10,1050],["Луна Транквилити","л",0.1,5900],["Мерпан","кг",0,1125],["Молибдат аммония","кг",0.15,3000],["Ортус","л",0,4000],["Полидон калий плюс","л",7.5,657],["Полидон кальций","л",0,659],["Превикур энерджи","л",0.25,4800],["Радикс Тим форте (Radix Tim Forte+)","л",1,2835],["Райкат старт","л",0,2190],["Ридомил голд","кг",0,3000],["Сигнум","кг",1,8250],["Скор","л",0.01,11550],["SOLUM HORTI (Солюм Орти)","л",1,1650],["Спорекс","л",15,400],["Спринталга (Sprintalga)","л",1,2350],["Сульфат магния","кг",5,55],["Свитч","кг",0,11340],["Теппеки [ЗАПРЕТ: ШМЕЛИ]","кг",0.04,19000],["Топаз","л",0.1,5150],["Трейдос Синерджи","л",1,1267],["Тренер / Trainer","л",1.2,1340],["Ультрекс","л",10,0],["FOLCROP AMIN","л",0.1,1700],["FOLCROP Бор / Фолкроп В","л",0.5,1500],["FOLCROP COMBI","л",0.1,1500],["FORCROP GOLDEN 10-14-4","л",0.6,1870],["FOLCROP SET","л",0,2900],["Фитоверм","л",0.9,1690],["Фитолавин","л",1.1,1490],["FRUITBOOSTER+","л",0.5,3200],["Хелат марганца 13%","кг",1.5,685],["Хелат меди 15%","кг",4,775],["Хелат цинка 15%","кг",1.2,725],["Тельдор ВДГ","кг",0,7275],["Ловушка синяя клеевая","шт",0,0],["Саше Amblyseius cucumeris","шт",0,0],["Афидиус","уп.",0,0],["Свирский","уп.",0,0],["Стрекар (вне плана, учет)","л",1.24,0],["Максифол Рутфарм","л",0,1545],["Юниформ","л",0,0],["Ниссоран","л",0,0],["Бактофит","кг",15,0],["Витариз","л",0,0],["Филлотон","л",0,0],["Витариз Экстра Ж","л",0,1476]];
+function mergeExtraStock(list) {
+  let mx = 0; list.forEach(x => { mx = Math.max(mx, x.id || 0); });
+  EXTRA_STOCK.forEach(e => { if (!list.some(x => x.name === e)) { mx++; list.push({id: mx, name: e, unit: e, init: e, arr: 0, fact: 0, plan: 0, price: e}); } });
+}
+mergeExtraStock(INITIAL_STOCK);
+
+const INITIAL_WATER = [
+  {id:1, date:"2026-11-21", rad:0, z1_ml:280, z1_dr:30, z1_ec:2.00, z1_ph:6.60, z2_ml:280, z2_dr:47, z2_ec:1.90, z2_ph:6.70},
+  {id:2, date:"2026-11-20", rad:149, z1_ml:290, z1_dr:40, z1_ec:1.90, z1_ph:6.70, z2_ml:290, z2_dr:55, z2_ec:1.90, z2_ph:6.70}
+];
+/* --- КОНЕЦ ЧАСТИ 4 --- */
+let calData = [], stockData = [], waterData = [], harvestData = [], customRecipes = [];
+let calFilter = 'ALL', editingWaterId = null, editingHarvestId = null;
+
+function todayLocal() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function toast(msg) {
+  let t = document.getElementById('toastBox');
+  if (!t) { t = document.createElement('div'); t.id = 'toastBox'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._toastT); window._toastT = setTimeout(() => { t.style.display = 'none'; }, 4000);
+}
+window.alert = m => toast(String(m));
+function escHtml(t) { return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
+function r3(n) { return Math.round((Number(n) || 0) * 1000) / 1000; }
+function fmtN(n) { return r3(n).toLocaleString('ru-RU', {maximumFractionDigits: 3}); }
+function fmtRuDate(d) { if (!d) return ''; const p = d.split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : d; }
+function cmpDate(a, b) { return a.date > b.date ? 1 : (a.date < b.date ? -1 : 0); }
+function unitDiv(u) { return (u === 'л' || u === 'кг') ? 1000 : 1; }
+function unitBase(u) { return u === 'л' ? 'мл' : (u === 'кг' ? 'г' : u); }
+function waterOf(ev, k) { const v = ev[k]; return (typeof v === 'number' && v >= 0) ? v : (k === 'w1' ? 80 : 100); }
+function isTankEvent(ev) { return Boolean(ev && (ev.tank || /^Замес питания/i.test(ev.name || ''))); }
+
+function initStorage() {
+  try { calData = JSON.parse(localStorage.getItem('hdm_cal_v54')) || JSON.parse(JSON.stringify(INITIAL_CAL)); } catch(e) { calData = JSON.parse(JSON.stringify(INITIAL_CAL)); }
+  try { stockData = JSON.parse(localStorage.getItem('hdm_stock_v54')) || JSON.parse(JSON.stringify(INITIAL_STOCK)); } catch(e) { stockData = JSON.parse(JSON.stringify(INITIAL_STOCK)); }
+  try { waterData = JSON.parse(localStorage.getItem('hdm_water_v54')) || JSON.parse(JSON.stringify(INITIAL_WATER)); } catch(e) { waterData = JSON.parse(JSON.stringify(INITIAL_WATER)); }
+  try { harvestData = JSON.parse(localStorage.getItem('hdm_harvest_v1')) || []; } catch(e) { harvestData = []; }
+  try { customRecipes = JSON.parse(localStorage.getItem('hdm_custom_recipes')) || []; } catch(e) { customRecipes = []; }
+  mergeExtraStock(stockData);
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('hdm_cal_v54', JSON.stringify(calData));
+    localStorage.setItem('hdm_stock_v54', JSON.stringify(stockData));
+    localStorage.setItem('hdm_water_v54', JSON.stringify(waterData));
+    localStorage.setItem('hdm_harvest_v1', JSON.stringify(harvestData));
+    localStorage.setItem('hdm_custom_recipes', JSON.stringify(customRecipes));
+  } catch(e) {}
+  if (typeof triggerCloudSave === 'function') triggerCloudSave();
+}
+
+function compStock(c) { return (c.stockId && stockData.find(x => x.id === c.stockId)) || stockData.find(x => x.name === c.name) || null; }
+function compQty(ev, c) {
+  if (c.mode === 'norm') { const n = Number(c.norm) || 0; return {z1: n * waterOf(ev, 'w1') / 10, z2: n * waterOf(ev, 'w2') / 10}; }
+  return {z1: Number(c.z1) || 0, z2: Number(c.z2) || 0};
+}
+function compStockAmt(ev, c, s) { const st = s || compStock(c), q = compQty(ev, c); return (q.z1 + q.z2) / unitDiv(st ? st.unit : (c.unit || 'л')); }
+function evUses(ev) {
+  const out = [];
+  (ev.comps || []).forEach(c => { const s = compStock(c); if (s) { const a = compStockAmt(ev, c, s); if (a > 0) out.push({s, amt: a, c}); } });
+  return out;
+}
+function compLine(ev, c, html) {
+  const s = compStock(c), b = unitBase(s ? s.unit : (c.unit || 'л')), q = compQty(ev, c), nm = html ? '<b>' + escHtml(c.name) + '</b>' : c.name;
+  if (isTankEvent(ev) && c.mode !== 'norm') return nm + ': ' + fmtN(q.z1) + ' ' + b + ' (на 500 л)';
+  if (c.mode === 'norm') return nm + ': ' + fmtN(c.norm) + ' ' + b + '/10 л (З1 ' + fmtN(q.z1) + ' / З2 ' + fmtN(q.z2) + ' ' + b + ')';
+  return nm + ': З1 ' + fmtN(q.z1) + ' / З2 ' + fmtN(q.z2) + ' ' + b;
+}
+function doseText(ev) { return (ev.comps && ev.comps.length) ? ev.comps.map(c => compLine(ev, c, false)).join('; ') : (ev.dose || ''); }
+function doseHtml(ev) {
+  if (!ev.comps || !ev.comps.length) return escHtml(ev.dose || '');
+  let h = ev.comps.map(c => compLine(ev, c, true)).join('<br>');
+  if (ev.comps.some(c => c.mode === 'norm')) h += '<div class="hv-note">Вода: Зал 1 ' + waterOf(ev, 'w1') + ' л / Зал 2 ' + waterOf(ev, 'w2') + ' л</div>';
+  return h;
+}
+function effectText(ev) { return evUses(ev).map(u => u.c.name + ' ' + fmtN(u.amt) + ' ' + u.s.unit).join('; '); }
+function effectHtml(ev) { return evUses(ev).map(u => escHtml(u.c.name) + ': ' + fmtN(u.amt) + ' ' + escHtml(u.s.unit)).join('<br>'); }
+
+function recalculateStockFromCalendar() {
+  stockData.forEach(s => { s.fact = 0; });
+  calData.forEach(ev => { if (ev.status === 'ФАКТ') evUses(ev).forEach(u => { u.s.fact += u.amt; }); });
+  stockData.forEach(s => { s.fact = Math.round(s.fact * 1000000) / 1000000; });
+}
+
+// ФИЛЬТРАЦИЯ И ОТРИСОВКА ОБРАБОТОК (БЕЗ ЗАМЕСОВ)
+function filterCal(flt) {
+  calFilter = flt;
+  document.getElementById('btnFltAll').className = flt === 'ALL' ? 'btn btn-sm' : 'btn btn-sec btn-sm';
+  document.getElementById('btnFltPlan').className = flt === 'ПЛАН' ? 'btn btn-sm' : 'btn btn-sec btn-sm';
+  document.getElementById('btnFltFact').className = flt === 'ФАКТ' ? 'btn btn-sm' : 'btn btn-sec btn-sm';
+  renderCal();
+}
+function clearCalPeriod() {
+  document.getElementById('calExpFrom').value = '';
+  document.getElementById('calExpTo').value = '';
+  document.getElementById('calWayFilter').value = 'ALL';
+  document.getElementById('calSearch').value = '';
+  renderCal();
+}
+function getFilteredTreatments() {
+  const q = (document.getElementById('calSearch').value || '').toLowerCase();
+  const wayF = document.getElementById('calWayFilter').value || 'ALL';
+  const from = document.getElementById('calExpFrom').value || '';
+  const to = document.getElementById('calExpTo').value || '';
+  return calData.filter(e => {
+    if (isTankEvent(e)) return false;
+    if (calFilter !== 'ALL' && e.status !== calFilter) return false;
+    if (from && e.date < from) return false;
+    if (to && e.date > to) return false;
+    if (wayF === 'Лист' && !/лист/i.test(e.way || '')) return false;
+    if (wayF === 'Капля' && !/капля|маты/i.test(e.way || '')) return false;
+    if (wayF === 'Био' && !/заселен|энтомофаг|монитор|афидиус|свирск/i.test((e.way || '') + ' ' + (e.name || ''))) return false;
+    if (q && !(e.name || '').toLowerCase().includes(q) && !(e.task || '').toLowerCase().includes(q)) return false;
+    return true;
+  }).sort(cmpDate);
+}
+
+function renderCal() {
+  const tb = document.getElementById('calBody');
+  if (!tb) return;
+  const treatments = calData.filter(e => !isTankEvent(e));
+  document.getElementById('cntAll').textContent = treatments.length;
+  document.getElementById('cntPlan').textContent = treatments.filter(e => e.status === 'ПЛАН').length;
+  document.getElementById('cntFact').textContent = treatments.filter(e => e.status === 'ФАКТ').length;
+
+  const list = getFilteredTreatments();
+  tb.innerHTML = list.length ? '' : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">За выбранный период обработок не найдено.</td></tr>';
+
+  list.forEach(e => {
+    const isFact = e.status === 'ФАКТ', isCanc = e.status === 'ОТМЕНЕН';
+    const badgeClass = isFact ? 'badge-fact' : (isCanc ? 'badge-warn' : 'badge-plan');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="date" value="${e.date}" style="font-size:11px;padding:3px 5px;" onchange="updateCalDate(${e.id}, this.value)"></td>
+      <td><b>${escHtml(e.name)}</b></td>
+      <td>${escHtml(e.task)}<br><span style="color:var(--muted);font-size:11px;">${escHtml(e.way)}</span></td>
+      <td>${doseHtml(e)}</td>
+      <td style="text-align:center;"><button class="badge ${badgeClass}" onclick="toggleCalStatus(${e.id})">${e.status} ↻</button></td>
+      <td style="color:var(--muted);font-size:11px;">${isCanc ? '🚫 Отменено' : ((e.comps && e.comps.length) ? ((isFact ? '✅ Списано:' : '⏳ Резерв:') + '<br>' + effectHtml(e)) : 'Без списания')}</td>
+      <td style="text-align:center;">
+        <div style="margin-bottom:4px;"><button class="btn btn-sm" onclick="openMixEditor(${e.id})">✏️ Состав</button> <button class="btn btn-sm btn-sec" style="color:var(--danger);" onclick="deleteCalEvent(${e.id})">🗑️</button></div>
+        <div style="display:flex;gap:3px;justify-content:center;flex-wrap:wrap;">
+          <span style="font-size:10px;color:var(--muted);align-self:center;">🔁</span>
+          <button class="btn btn-xs btn-sec" onclick="repeatCalEvent(${e.id}, 7)" title="Повторить через 7 дней">+7д</button>
+          <button class="btn btn-xs btn-sec" onclick="repeatCalEvent(${e.id}, 10)" title="Повторить через 10 дней">+10д</button>
+          <button class="btn btn-xs btn-sec" onclick="repeatCalEvent(${e.id}, 14)" title="Повторить через 14 дней">+14д</button>
+          <button class="btn btn-xs btn-sec" onclick="repeatCalEvent(${e.id}, 21)" title="Повторить через 21 день">+21д</button>
+        </div>
+      </td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function repeatCalEvent(id, days) {
+  const ev = calData.find(x => x.id === id);
+  if (!ev) return;
+  const p = ev.date.split('-');
+  const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + days);
+  const newDate = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  const copy = JSON.parse(JSON.stringify(ev));
+  copy.id = Date.now() + Math.floor(Math.random() * 1000);
+  copy.date = newDate;
+  copy.status = 'ПЛАН';
+  delete copy.fid;
+  (copy.comps || []).forEach((c, idx) => { c.id = copy.id + idx + 1; });
+  calData.push(copy);
+  recalculateStockFromCalendar();
+  saveData();
+  renderCal();
+  renderTanks();
+  renderStock();
+  toast(`🔁 Повтор создан на ${fmtRuDate(newDate)} (+${days} дн.) в статусе ПЛАН`);
+}
+
+function printBrigadierPlan() {
+  const list = getFilteredTreatments().filter(e => e.status !== 'ОТМЕНЕН');
+  if (!list.length) { toast('Нет обработок за выбранный период для печати.'); return; }
+  const from = document.getElementById('calExpFrom').value, to = document.getElementById('calExpTo').value;
+  const pLbl = (from || to) ? `с ${fmtRuDate(from) || 'начала'} по ${fmtRuDate(to) || 'конец'}` : 'все актуальные обработки';
+  let rows = '';
+  list.forEach((e, i) => {
+    rows += `<tr><td>${i + 1}</td><td><b>${fmtRuDate(e.date)}</b><br><small>${e.status}</small></td><td><b>${escHtml(e.name)}</b><br><small>${escHtml(e.task)}</small></td><td>${escHtml(e.way)}</td><td>${doseHtml(e)}</td><td style="width:90px;"></td></tr>`;
+  });
+  const doc = `<h2>Наряд-задание на обработки — Теплица Хадэмар</h2><p style="margin:4px 0 10px;color:#444;">Период: <b>${pLbl}</b> · Распечатано: ${fmtRuDate(todayLocal())}</p>` +
+    `<table><thead><tr><th>№</th><th>Дата</th><th>Препарат / Баковая смесь</th><th>Способ</th><th>Точная дозировка (Зал 1 / Зал 2)</th><th>Отметка бригадира</th></tr></thead><tbody>${rows}</tbody></table>` +
+    `<div style="margin-top:24px;display:flex;justify-content:space-between;"><span>Агроном: _______________</span><span>Бригадир: _______________</span></div>`;
+  openPrintWindow(doc, 'naryad_obrabotki');
+}
+
+function renderTanks() {
+  const tb = document.getElementById('tanksBody');
+  if (!tb) return;
+  const list = calData.filter(e => isTankEvent(e)).sort(cmpDate);
+  tb.innerHTML = list.length ? '' : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">Замесов питания пока нет.</td></tr>';
+  list.forEach(e => {
+    const isFact = e.status === 'ФАКТ', isCanc = e.status === 'ОТМЕНЕН';
+    const badgeClass = isFact ? 'badge-fact' : (isCanc ? 'badge-warn' : 'badge-plan');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="date" value="${e.date}" style="font-size:11px;padding:3px 5px;" onchange="updateCalDate(${e.id}, this.value)"></td>
+      <td><b>${escHtml(e.name)}</b><br><span class="hv-note">${escHtml(e.task)}</span></td>
+      <td>${escHtml(e.dose || '500 л маточник')}<br><span class="hv-note">${escHtml(e.way)}</span></td>
+      <td style="font-size:11px;">${doseHtml(e)}</td>
+      <td style="text-align:center;"><button class="badge ${badgeClass}" onclick="toggleCalStatus(${e.id})">${e.status} ↻</button></td>
+      <td style="text-align:center;">
+        <button class="btn btn-sm" onclick="openMixEditor(${e.id})">✏️ Состав</button>
+        <button class="btn btn-sm btn-sec" onclick="repeatCalEvent(${e.id}, 7)" title="Повторить замес через 7 дней">+7д</button>
+        <button class="btn btn-sm btn-sec" style="color:var(--danger);" onclick="deleteCalEvent(${e.id})">🗑️</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function printTanksPlan() {
+  const list = calData.filter(e => isTankEvent(e) && e.status !== 'ОТМЕНЕН').sort(cmpDate);
+  if (!list.length) { toast('Нет замесов для печати.'); return; }
+  let rows = '';
+  list.forEach((e, i) => {
+    rows += `<tr><td>${i + 1}</td><td><b>${fmtRuDate(e.date)}</b></td><td><b>${escHtml(e.name)}</b></td><td>${doseHtml(e)}</td><td>${e.status}</td><td style="width:80px;"></td></tr>`;
+  });
+  openPrintWindow(`<h2>График замесов маточных растворов (1:100) — Хадэмар</h2><table><thead><tr><th>№</th><th>Дата</th><th>Фаза / Замес</th><th>Навеска компонентов (500 л)</th><th>Статус</th><th>Подпись</th></tr></thead><tbody>${rows}</tbody></table>`, 'grafik_zamesov');
+}
+
+const BASE_RECIPES = {
+  f1: { title: "Замесы №1–2: Цветение (Fe 6% EDDHA)", ec: "1.7–1.9", ph: "5.5–5.7", comps: [
+    {tank:"Бак А", name:"Нитрат кальция (свежий)", g:25550},{tank:"Бак А", name:"Нитрат калия (калиевая селитра)", g:9220},{tank:"Бак А", name:"Хелат Fe 6% (EDDHA)", g:2304},
+    {tank:"Бак Б", name:"Сульфат магния", g:10980},{tank:"Бак Б", name:"Сульфат аммония", g:1140},{tank:"Бак Б", name:"Монофосфат калия", g:6960},{tank:"Бак Б", name:"Сульфат калия", g:6400},
+    {tank:"Бак Б", name:"Борная кислота", g:74},{tank:"Бак Б", name:"Хелат меди 15%", g:30},{tank:"Бак Б", name:"Хелат цинка 15%", g:305},{tank:"Бак Б", name:"Хелат марганца 13%", g:422.5},{tank:"Бак Б", name:"Молибдат аммония", g:13},
+    {tank:"Кислота", name:"Азотная кислота (HNO3)", g:9750}
+  ]},
+  f2: { title: "Замесы №3–5: Цветение (Fe 11% DTPA)", ec: "1.8–2.0", ph: "5.5–5.7", comps: [
+    {tank:"Бак А", name:"Нитрат кальция (свежий)", g:25550},{tank:"Бак А", name:"Нитрат калия (калиевая селитра)", g:9220},{tank:"Бак А", name:"Хелат Fe 11% (DTPA)", g:1257},
+    {tank:"Бак Б", name:"Сульфат магния", g:10980},{tank:"Бак Б", name:"Сульфат аммония", g:1140},{tank:"Бак Б", name:"Монофосфат калия", g:6960},{tank:"Бак Б", name:"Сульфат калия", g:6400},
+    {tank:"Бак Б", name:"Борная кислота", g:74},{tank:"Бак Б", name:"Хелат меди 15%", g:30},{tank:"Бак Б", name:"Хелат цинка 15%", g:305},{tank:"Бак Б", name:"Хелат марганца 13%", g:422.5},{tank:"Бак Б", name:"Молибдат аммония", g:13},
+    {tank:"Кислота", name:"Азотная кислота (HNO3)", g:9750}
+  ]},
+  f3: { title: "Замесы №6–18: Плодоношение (Нитрат Mg + Fe 11% DTPA)", ec: "1.9–2.1", ph: "5.5–5.7", comps: [
+    {tank:"Бак А", name:"Нитрат кальция (свежий)", g:24080},{tank:"Бак А", name:"Нитрат калия (калиевая селитра)", g:1860},{tank:"Бак А", name:"Хелат Fe 11% (DTPA)", g:1257},
+    {tank:"Бак Б", name:"Нитрат магния", g:11910},{tank:"Бак Б", name:"Монофосфат калия", g:7850},{tank:"Бак Б", name:"Сульфат калия", g:15330},
+    {tank:"Бак Б", name:"Борная кислота", g:77},{tank:"Бак Б", name:"Хелат меди 15%", g:30},{tank:"Бак Б", name:"Хелат цинка 15%", g:305},{tank:"Бак Б", name:"Хелат марганца 13%", g:422.5},{tank:"Бак Б", name:"Молибдат аммония", g:13},
+    {tank:"Кислота", name:"Азотная кислота (HNO3)", g:9750}
+  ]}
+};
+
+function fillMixRecipeSelect() {
+  const sel = document.getElementById('mixRecipe'); if (!sel) return;
+  const cur = sel.value || 'f3'; sel.innerHTML = '';
+  Object.keys(BASE_RECIPES).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = BASE_RECIPES[k].title; sel.appendChild(o); });
+  customRecipes.forEach(r => { const o = document.createElement('option'); o.value = r.id; o.textContent = '⭐ ' + r.title; sel.appendChild(o); });
+  sel.value = cur;
+}
+function toggleCustomRecipeBox() {
+  const box = document.getElementById('customRecipeBox'), show = box.style.display === 'none';
+  box.style.display = show ? 'block' : 'none';
+  if (show && !document.getElementById('crRows').children.length) addCustomRecipeRow();
+}
+function addCustomRecipeRow() {
+  const wrap = document.getElementById('crRows'), div = document.createElement('div');
+  div.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;';
+  let opts = ''; stockData.slice().sort((a,b) => a.name.localeCompare(b.name,'ru')).forEach(s => { opts += `<option value="${escAttr(s.name)}">${escHtml(s.name)} (${s.unit})</option>`; });
+  div.innerHTML = `<select class="cr-tank" style="width:105px;"><option value="Бак А">Бак А</option><option value="Бак Б">Бак Б</option><option value="Кислота">Кислота</option></select><select class="cr-name" style="flex:2;min-width:180px;">${opts}</select><input type="number" step="0.1" class="cr-gram" placeholder="Грамм / мл на 500 л" style="width:140px;"><button class="btn btn-xs btn-danger" onclick="this.parentElement.remove()">✕</button>`;
+  wrap.appendChild(div);
+}
+function saveCustomRecipe() {
+  const title = (document.getElementById('crTitle').value || '').trim(); if (!title) { toast('Укажите название рецепта!'); return; }
+  const comps = [];
+  document.querySelectorAll('#crRows > div').forEach(row => { const tank = row.querySelector('.cr-tank').value, name = row.querySelector('.cr-name').value, g = parseFloat(row.querySelector('.cr-gram').value) || 0; if (name && g > 0) comps.push({tank, name, g}); });
+  if (!comps.length) { toast('Добавьте хотя бы один компонент!'); return; }
+  const id = 'cust_' + Date.now();
+  customRecipes.push({id, title, ec: document.getElementById('crEc').value, ph: document.getElementById('crPh').value, comps});
+  saveData(); document.getElementById('crTitle').value = ''; document.getElementById('crRows').innerHTML = ''; toggleCustomRecipeBox(); fillMixRecipeSelect(); document.getElementById('mixRecipe').value = id; renderMix(); toast('⭐ Свой рецепт сохранён!');
+}
+function deleteCustomRecipe() { const id = document.getElementById('mixRecipe').value; customRecipes = customRecipes.filter(r => r.id !== id); saveData(); fillMixRecipeSelect(); renderMix(); }
+function renderMix() {
+  const box = document.getElementById('mixContent'), sel = document.getElementById('mixRecipe'); if (!box || !sel) return;
+  if (!sel.options.length) fillMixRecipeSelect();
+  const id = sel.value || 'f3', rec = BASE_RECIPES[id] || customRecipes.find(r => r.id === id) || BASE_RECIPES.f3;
+  document.getElementById('btnDelCustomRec').style.display = id.startsWith('cust_') ? 'inline-flex' : 'none';
+  const vol = parseFloat(document.getElementById('mixVol').value) || 500, k = vol / 500, hi = document.getElementById('mixPhHigh').checked;
+  const A = [], B = [], C = [];
+  rec.comps.forEach(c => { const item = {name: c.name, g: c.g * k}; if (c.tank === 'Кислота') C.push(item); else if (c.tank === 'Бак А') A.push(item); else B.push(item); });
+  if (hi) B.push({name: 'Сульфат аммония (коррекция pH > 6.2)', g: 400 * k});
+  const fmtQ = x => (/кислота/i.test(x.name)) ? fmtN(x.g / 1000) + ' л' : (x.g >= 1000 ? fmtN(x.g / 1000) + ' кг' : fmtN(x.g) + ' г');
+  const tbl = (t, cls, list) => !list.length ? '' : `<div class="tank-box ${cls}"><div class="tank-name">${t}</div><table><tr><th>Компонент</th><th>Навеска на ${vol} л</th></tr>${list.map(x => `<tr><td>${escHtml(x.name)}</td><td><b>${fmtQ(x)}</b></td></tr>`).join('')}</table></div>`;
+  box.innerHTML = `<div style="font-weight:700;margin-bottom:10px;">${escHtml(rec.title)} · Объем: ${vol} л · Цель EC: ${escHtml(rec.ec)} | pH: ${escHtml(rec.ph)}</div>` + tbl('БАК А', '', A) + tbl('БАК Б', 'tank-b', B) + tbl('КИСЛОТА', 'tank-c', C);
+}
+
+// ПОЛИВ И ДРЕНАЖ
+function calcWaterForm() {
+  const rad = parseFloat(document.getElementById('wRad').value) || 0, rh = document.getElementById('radHint');
+  if (rad < 300) rh.innerHTML = "<b>Пасмурно (&lt;300 Дж/см²):</b> 2 полива по 70 мл = <b>140 мл/кап.</b> Целевой дренаж 20–30%.";
+  else if (rad <= 550) rh.innerHTML = "<b>Переменно (300–550 Дж/см²):</b> 3 полива по 70 мл = <b>210 мл/кап.</b> Целевой дренаж 20–30%.";
+  else rh.innerHTML = "<b>Ясно (&gt;550 Дж/см²):</b> 4 полива по 70 мл = <b>280 мл/кап.</b> Целевой дренаж 20–30%.";
+  const z1ml = parseFloat(document.getElementById('z1ml').value) || 0, z1dr = parseFloat(document.getElementById('z1dr').value) || 0;
+  const z1Ctr = (z1ml * 232) / 1000, z1Pct = z1Ctr > 0 ? (z1dr / z1Ctr) * 100 : 0;
+  document.getElementById('z1Total').textContent = ((z1ml * 3712) / 1000).toFixed(1); document.getElementById('z1Ctr').textContent = z1Ctr.toFixed(2); document.getElementById('z1Pct').textContent = z1Pct.toFixed(1) + '%';
+  const z1b = document.getElementById('z1Badge'); z1b.className = (z1Pct >= 18 && z1Pct <= 30) ? 'badge badge-fact' : 'badge badge-warn'; z1b.textContent = (z1Pct >= 18 && z1Pct <= 30) ? 'Норма' : 'Вне нормы';
+  const z2ml = parseFloat(document.getElementById('z2ml').value) || 0, z2dr = parseFloat(document.getElementById('z2dr').value) || 0;
+  const z2Ctr = (z2ml * 304) / 1000, z2Pct = z2Ctr > 0 ? (z2dr / z2Ctr) * 100 : 0;
+  document.getElementById('z2Total').textContent = ((z2ml * 4864) / 1000).toFixed(1); document.getElementById('z2Ctr').textContent = z2Ctr.toFixed(2); document.getElementById('z2Pct').textContent = z2Pct.toFixed(1) + '%';
+  const z2b = document.getElementById('z2Badge'); z2b.className = (z2Pct >= 18 && z2Pct <= 30) ? 'badge badge-fact' : 'badge badge-warn'; z2b.textContent = (z2Pct >= 18 && z2Pct <= 30) ? 'Норма' : 'Вне нормы';
+}
+function renderWater() {
+  const tb = document.getElementById('waterTableBody'); if (!tb) return; tb.innerHTML = '';
+  waterData.forEach(w => {
+    const p1 = w.z1_ml > 0 ? ((w.z1_dr / ((w.z1_ml * 232) / 1000)) * 100).toFixed(1) : 0;
+    const p2 = w.z2_ml > 0 ? ((w.z2_dr / ((w.z2_ml * 304) / 1000)) * 100).toFixed(1) : 0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${w.date}</b></td><td>${w.rad}</td><td>${w.z1_ml} мл</td><td>${w.z1_dr} л</td><td><span class="badge ${p1>=18&&p1<=30?'badge-fact':'badge-warn'}">${p1}%</span></td><td>${w.z1_ec}/${w.z1_ph}</td><td>${w.z2_ml} мл</td><td>${w.z2_dr} л</td><td><span class="badge ${p2>=18&&p2<=30?'badge-fact':'badge-warn'}">${p2}%</span></td><td>${w.z2_ec}/${w.z2_ph}</td><td style="text-align:right;"><button class="btn btn-sm btn-sec" onclick="editWaterRow(${w.id})">✏️</button> <button class="btn btn-sm btn-danger" onclick="deleteWaterRow(${w.id})">🗑️</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+function saveWaterRow() {
+  const row = { date: document.getElementById('wDate').value || todayLocal(), rad: parseFloat(document.getElementById('wRad').value) || 0, z1_ml: parseFloat(document.getElementById('z1ml').value) || 0, z1_dr: parseFloat(document.getElementById('z1dr').value) || 0, z1_ec: parseFloat(document.getElementById('z1ec').value) || 0, z1_ph: parseFloat(document.getElementById('z1ph').value) || 0, z2_ml: parseFloat(document.getElementById('z2ml').value) || 0, z2_dr: parseFloat(document.getElementById('z2dr').value) || 0, z2_ec: parseFloat(document.getElementById('z2ec').value) || 0, z2_ph: parseFloat(document.getElementById('z2ph').value) || 0 };
+  if (editingWaterId !== null) { const it = waterData.find(x => x.id === editingWaterId); if (it) Object.assign(it, row); cancelWaterEdit(); }
+  else { row.id = Date.now(); waterData.unshift(row); }
+  saveData(); renderWater();
+}
+function editWaterRow(id) {
+  const it = waterData.find(x => x.id === id); if (!it) return; editingWaterId = id;
+  document.getElementById('waterFormTitle').textContent = "✏️ Корректировка замера за " + it.date;
+  ['wDate','wRad','z1ml','z1dr','z1ec','z1ph','z2ml','z2dr','z2ec','z2ph'].forEach(k => { const map = {wDate:'date',wRad:'rad',z1ml:'z1_ml',z1dr:'z1_dr',z1ec:'z1_ec',z1ph:'z1_ph',z2ml:'z2_ml',z2dr:'z2_dr',z2ec:'z2_ec',z2ph:'z2_ph'}; document.getElementById(k).value = it[map[k]]; });
+  document.getElementById('btnSaveWater').textContent = "💾 Сохранить"; document.getElementById('btnCancelEdit').style.display = 'inline-flex'; calcWaterForm();
+}
+function cancelWaterEdit() { editingWaterId = null; document.getElementById('waterFormTitle').textContent = "💧 Ввод и корректировка суточного замера"; document.getElementById('btnSaveWater').textContent = "💾 Записать замер"; document.getElementById('btnCancelEdit').style.display = 'none'; calcWaterForm(); }
+function deleteWaterRow(id) { waterData = waterData.filter(x => x.id !== id); saveData(); renderWater(); }
+function exportWaterCsv() { let csv = "\uFEFFДата;Радиация;З1 мл;З1 др;З1 EC;З1 pH;З2 мл;З2 др;З2 EC;З2 pH\n"; waterData.forEach(w => { csv += `${w.date};${w.rad};${w.z1_ml};${w.z1_dr};${w.z1_ec};${w.z1_ph};${w.z2_ml};${w.z2_dr};${w.z2_ec};${w.z2_ph}\n`; }); downloadBlob(csv, 'text/csv;charset=utf-8;', 'water.csv'); }
+
+// ЖУРНАЛ И СКЛАД
+function renderJournal() {
+  const tb = document.getElementById('jourBody'); if (!tb) return; tb.innerHTML = '';
+  calData.filter(e => e.status === 'ФАКТ').sort(cmpDate).reverse().forEach(e => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${e.date}</b></td><td><b>${escHtml(e.name)}</b></td><td>${escHtml(e.way)}</td><td>${doseHtml(e)}</td><td style="text-align:right;font-weight:700;color:var(--success);">${effectHtml(e) || '—'}</td><td style="text-align:center;"><span class="badge badge-fact">СПИСАНО</span></td><td>${escHtml(e.task)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function exportJourCsv() { let csv = "\uFEFFДата;Операция;Способ;Состав;Списано\n"; calData.filter(e => e.status === 'ФАКТ').forEach(e => { csv += `${e.date};"${e.name}";"${e.way}";"${doseText(e)}";"${effectText(e)}"\n`; }); downloadBlob(csv, 'text/csv;charset=utf-8;', 'journal.csv'); }
+
+function setStockDateMode(mode) {
+  const el = document.getElementById('stockAsOfDate');
+  if (mode === 'today') el.value = todayLocal();
+  else if (mode === '14days') { const d = new Date(); d.setDate(d.getDate() + 14); el.value = d.toISOString().slice(0, 10); }
+  else if (mode === 'end_dec') el.value = '2026-12-31';
+  else el.value = '';
+  renderStock();
+}
+function renderStock() {
+  const tb = document.getElementById('stockBody'), q = (document.getElementById('stSearch').value || '').toLowerCase(), onlyDef = document.getElementById('stOnlyDef').checked, targetDate = document.getElementById('stockAsOfDate').value || '';
+  tb.innerHTML = ''; document.getElementById('stDefDateLbl').textContent = targetDate ? `(на ${fmtRuDate(targetDate)})` : '(весь сезон)';
+  const planMap = {}, factMap = {};
+  calData.forEach(ev => {
+    if (ev.status !== 'ФАКТ' && ev.status !== 'ПЛАН') return;
+    if (targetDate && !(ev.date && ev.date <= targetDate)) return;
+    const b = ev.status === 'ФАКТ' ? factMap : planMap;
+    evUses(ev).forEach(u => { b[u.s.id] = (b[u.s.id] || 0) + u.amt; });
+  });
+  let defCount = 0, defSum = 0; window._defRows = [];
+  stockData.forEach((s, idx) => {
+    const usedFact = targetDate ? (factMap[s.id] || 0) : s.fact;
+    const usedPlan = planMap[s.id] || 0;
+    const forecast = s.init + s.arr - usedFact - usedPlan;
+    const isDef = forecast < -1e-6, needBuy = isDef ? Math.abs(forecast) : 0, needSum = needBuy * (s.price || 0);
+    if (isDef) { defCount++; defSum += needSum; window._defRows.push({name: s.name, unit: s.unit, have: s.init + s.arr, used: usedFact + usedPlan, need: needBuy, price: s.price || 0, sum: needSum}); }
+    if ((onlyDef && !isDef) || (q && !s.name.toLowerCase().includes(q))) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${idx + 1}</td><td><b>${escHtml(s.name)}</b></td><td>${escHtml(s.unit)}</td><td><input type="number" step="0.1" style="width:68px" value="${s.init}" onchange="updateStock(${s.id},'init',this.value)"></td><td><input type="number" step="0.1" style="width:68px" value="${s.arr}" onchange="updateStock(${s.id},'arr',this.value)"></td><td style="color:var(--success);font-weight:700">${usedFact.toFixed(2)}</td><td>${usedPlan.toFixed(2)}</td><td style="font-weight:700;color:${isDef?'var(--danger)':'var(--success)'}">${forecast.toFixed(2)}</td><td>${s.price || 0}</td><td style="font-weight:700;color:${isDef?'var(--danger)':'var(--muted)'}">${needSum > 0 ? Math.round(needSum).toLocaleString('ru-RU') + ' ₽' : '—'}</td><td><button class="btn btn-sm" style="background:var(--success);" onclick="prefillPurchase(${s.id})">🛒</button></td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('stTotal').textContent = stockData.length;
+  document.getElementById('stDefCount').textContent = defCount;
+  document.getElementById('stDefSum').textContent = Math.round(defSum).toLocaleString('ru-RU') + ' ₽';
+}
+function updateStock(id, f, v) { const s = stockData.find(x => x.id === id); if (s) { s[f] = parseFloat(v) || 0; saveData(); renderStock(); } }
+function openAddStockModal() { document.getElementById('addStockPanel').style.display = 'block'; }
+function closeAddStockModal() { document.getElementById('addStockPanel').style.display = 'none'; }
+function prefillPurchase(id) { const s = stockData.find(x => x.id === id); if (!s) return; openAddStockModal(); document.getElementById('newStName').value = s.name; document.getElementById('newStUnit').value = s.unit; const r = (window._defRows || []).find(x => x.name === s.name); document.getElementById('newStIncome').value = r ? r3(r.need) : 0; document.getElementById('newStPrice').value = s.price || 0; }
+function submitNewStock() {
+  const name = (document.getElementById('newStName').value || '').trim(); if (!name) return;
+  const unit = document.getElementById('newStUnit').value, init = parseFloat(document.getElementById('newStInit').value) || 0, arr = parseFloat(document.getElementById('newStIncome').value) || 0, plan = parseFloat(document.getElementById('newStPlan').value) || 0, price = parseFloat(document.getElementById('newStPrice').value) || 0;
+  const ex = stockData.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if (ex) { ex.arr = (ex.arr || 0) + arr; if (price > 0) ex.price = price; }
+  else { const id = stockData.length ? Math.max(...stockData.map(x => x.id || 0)) + 1 : 1; stockData.push({id, name, unit, init, arr, fact: 0, plan, price}); }
+  saveData(); renderStock(); closeAddStockModal(); toast('Склад обновлён!');
+}
+function printPurchaseRegistry() {
+  renderStock(); const rows = window._defRows || []; if (!rows.length) { toast('Дефицита нет.'); return; }
+  let tot = 0, body = ''; rows.forEach((r, i) => { tot += r.sum; body += `<tr><td>${i+1}</td><td>${escHtml(r.name)}</td><td>${escHtml(r.unit)}</td><td class="n">${fmtN(r.have)}</td><td class="n">${fmtN(r.used)}</td><td class="n"><b>${fmtN(r.need)}</b></td><td class="n">${r.price}</td><td class="n">${Math.round(r.sum)}</td></tr>`; });
+  openPrintWindow(`<h2>Реестр закупки (дефицит) — Хадэмар</h2><table><thead><tr><th>№</th><th>Наименование</th><th>Ед.</th><th>Есть</th><th>Нужно</th><th>Докупить</th><th>Цена</th><th>Сумма, ₽</th></tr></thead><tbody>${body}</tbody></table><div style="text-align:right;font-weight:bold;margin-top:10px;">Итого: ${Math.round(tot).toLocaleString('ru-RU')} ₽</div>`, 'reestr_zakupki');
+}
+function exportPurchaseRegistryCsv() { renderStock(); const rows = window._defRows || []; if (!rows.length) return; let csv = '\uFEFFНаименование;Ед.;Закупить;Цена;Сумма\n'; rows.forEach(r => { csv += `"${r.name}";${r.unit};${r3(r.need)};${r.price};${Math.round(r.sum)}\n`; }); downloadBlob(csv, 'text/csv;charset=utf-8;', 'purchase.csv'); }
+
+let mixEvId = null;
+function newUnplanned(isTank) {
+  const ev = { id: Date.now(), date: todayLocal(), name: isTank ? 'Замес питания (внеплановый)' : 'Новая обработка', way: isTank ? 'Фертигация' : 'Лист (утро)', dose: isTank ? '500 л маточник' : '', task: isTank ? 'Маточный раствор' : 'Защита / питание', status: 'ПЛАН', amt: 0, comps: [], w1: 80, w2: 100, tank: Boolean(isTank) };
+  calData.unshift(ev); saveData(); renderCal(); renderTanks(); openMixEditor(ev.id);
+}
+function openMixEditor(id) { mixEvId = id; renderMixEditor(); document.getElementById('mixModal').style.display = 'flex'; }
+function closeMixEditor() { mixEvId = null; document.getElementById('mixModal').style.display = 'none'; recalculateStockFromCalendar(); saveData(); renderCal(); renderTanks(); renderStock(); renderJournal(); }
+function renderMixEditor() {
+  const ev = calData.find(x => x.id === mixEvId), box = document.getElementById('mixBox'); if (!ev) return;
+  let opts = ''; stockData.slice().sort((a,b) => a.name.localeCompare(b.name,'ru')).forEach(s => { opts += `<option value="${s.id}">${escHtml(s.name)} (${fmtN(s.init + s.arr - s.fact)} ${s.unit})</option>`; });
+  let rows = (ev.comps || []).map(c => `<tr><td><b>${escHtml(c.name)}</b></td><td>${c.mode==='norm'?'Норма/10л':'Прямой'}</td><td>${c.mode==='norm'?c.norm:c.z1}</td><td>${c.mode==='norm'?'—':c.z2}</td><td><button class="btn btn-xs btn-danger" onclick="delMixComp(${c.id})">✕</button></td></tr>`).join('');
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:10px;"><b>🧪 Редактор состава</b><button class="btn btn-sm btn-sec" onclick="closeMixEditor()">✕ Закрыть</button></div>` +
+    `<div class="mx-meta"><div><label>Дата</label><input type="date" value="${ev.date}" onchange="setEvF('date',this.value)"></div><div><label>Название</label><input type="text" value="${escAttr(ev.name)}" oninput="setEvF('name',this.value)"></div><div><label>Способ</label><input type="text" value="${escAttr(ev.way)}" oninput="setEvF('way',this.value)"></div><div><label>Цель</label><input type="text" value="${escAttr(ev.task)}" oninput="setEvF('task',this.value)"></div></div>` +
+    `<div class="table-wrap"><table><thead><tr><th>Препарат</th><th>Режим</th><th>Норма / З1</th><th>З2</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="5">Нет компонентов</td></tr>'}</tbody></table></div>` +
+    `<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;"><select id="addCStock" style="flex:2;">${opts}</select><select id="addCMode"><option value="norm">Норма на 10 л</option><option value="direct">Прямой (мл/г)</option></select><input type="number" step="0.1" id="addCZ1" placeholder="Норма или З1" style="width:110px;"><input type="number" step="0.1" id="addCZ2" placeholder="З2 (если прямой)" style="width:110px;"><button class="btn btn-sm" onclick="addMixComp()">+ Добавить</button></div>`;
+}
+function setEvF(k, v) { const ev = calData.find(x => x.id === mixEvId); if (ev) { ev[k] = v; saveData(); } }
+function addMixComp() {
+  const ev = calData.find(x => x.id === mixEvId), s = stockData.find(x => String(x.id) === document.getElementById('addCStock').value); if (!ev || !s) return;
+  const mode = document.getElementById('addCMode').value, v1 = parseFloat(document.getElementById('addCZ1').value) || 0, v2 = parseFloat(document.getElementById('addCZ2').value) || 0;
+  if (v1 <= 0 && v2 <= 0) return;
+  if (!ev.comps) ev.comps = [];
+  ev.comps.push({id: Date.now(), stockId: s.id, name: s.name, unit: s.unit, mode, norm: mode==='norm'?v1:0, z1: mode==='direct'?v1:0, z2: mode==='direct'?v2:0});
+  renderMixEditor();
+}
+function delMixComp(cid) { const ev = calData.find(x => x.id === mixEvId); if (ev) { ev.comps = ev.comps.filter(x => x.id !== cid); renderMixEditor(); } }
+
+function updateCalDate(id, d) { const e = calData.find(x => x.id === id); if (e && d) { e.date = d; saveData(); renderCal(); renderTanks(); } }
+function toggleCalStatus(id) { const e = calData.find(x => x.id === id); if (!e) return; e.status = e.status === 'ПЛАН' ? 'ФАКТ' : 'ПЛАН'; recalculateStockFromCalendar(); saveData(); renderCal(); renderTanks(); renderStock(); renderJournal(); }
+function deleteCalEvent(id) { calData = calData.filter(x => x.id !== id); recalculateStockFromCalendar(); saveData(); renderCal(); renderTanks(); renderStock(); }
+function exportCalCsv() { let csv = "\uFEFFДата;Операция;Способ;Дозировка;Статус\n"; getFilteredTreatments().forEach(e => { csv += `${e.date};"${e.name}";"${e.way}";"${doseText(e)}";${e.status}\n`; }); downloadBlob(csv, 'text/csv;charset=utf-8;', 'treatments.csv'); }
+
+// ===== УЧЁТ УРОЖАЯ, КОНТРАГЕНТЫ (ТАБРИС/РЫНОК/ОТСРОЧКА 8 ДН.) И СКЛАД ТАРЫ =====
+let clientsData = ["Сеть Табрис", "Рынок"];
+let tareData = {
+  items: [
+    {id: "k100", name: "Коррекс 100 г", init: 0},
+    {id: "k200", name: "Коррекс 200 г", init: 0},
+    {id: "k250", name: "Коррекс 250 г", init: 0},
+    {id: "k500", name: "Коррекс 500 г", init: 0},
+    {id: "box", name: "Гофролоток / Ящик", init: 0}
+  ],
+  moves: []
+};
+
+function initHarvestAndTare() {
+  try { const cl = JSON.parse(localStorage.getItem('hdm_clients_v1')); if (Array.isArray(cl) && cl.length) clientsData = cl; } catch(e) {}
+  try { const td = JSON.parse(localStorage.getItem('hdm_tare_v1')); if (td && Array.isArray(td.items)) { tareData = td; if (!Array.isArray(tareData.moves)) tareData.moves = []; } } catch(e) {}
+  const tmd = document.getElementById('tmDate'); if (tmd) tmd.value = todayLocal();
+  fillClientSelects();
+}
+
+function saveHarvestAndTare() {
+  try {
+    localStorage.setItem('hdm_harvest_v1', JSON.stringify(harvestData));
+    localStorage.setItem('hdm_clients_v1', JSON.stringify(clientsData));
+    localStorage.setItem('hdm_tare_v1', JSON.stringify(tareData));
+  } catch(e) {}
+  saveData();
+}
+
+function fillClientSelects() {
+  ['hClient', 'hFilterClient'].forEach(id => {
+    const sel = document.getElementById(id); if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = id === 'hFilterClient' ? '<option value="ALL">Все контрагенты</option>' : '';
+    clientsData.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+    if (cur) sel.value = cur;
+  });
+}
+
+function addNewClientPrompt() {
+  const nm = prompt('Введите название нового контрагента (сети или покупателя):');
+  if (nm && nm.trim()) {
+    const clean = nm.trim();
+    if (!clientsData.includes(clean)) clientsData.push(clean);
+    saveHarvestAndTare(); fillClientSelects();
+    document.getElementById('hClient').value = clean;
+    toast('Контрагент добавлен: ' + clean);
+  }
+}
+
+function getPlantsByObj(obj) {
+  if (/Зал 1/.test(obj)) return 7424;
+  if (/Зал 2/.test(obj)) return 9728;
+  return 17152;
+}
+
+function calcHarvestForm() {
+  const k100 = parseInt(document.getElementById('hK100').value, 10) || 0;
+  const k200 = parseInt(document.getElementById('hK200').value, 10) || 0;
+  const k250 = parseInt(document.getElementById('hK250').value, 10) || 0;
+  const k500 = parseInt(document.getElementById('hK500').value, 10) || 0;
+  const dirKg = parseFloat(document.getElementById('hDirectKg').value) || 0;
+  const kg1 = r3(k100 * 0.1 + k200 * 0.2 + k250 * 0.25 + k500 * 0.5 + dirKg);
+  const kg2 = parseFloat(document.getElementById('hKg2').value) || 0;
+  const retKg = parseFloat(document.getElementById('hReturnKg').value) || 0;
+  const p1 = parseFloat(document.getElementById('hPrice1').value) || 0;
+  const p2 = parseFloat(document.getElementById('hPrice2').value) || 0;
+  const plants = getPlantsByObj(document.getElementById('hObj').value);
+  const gPlant = plants > 0 ? ((kg1 + kg2) * 1000 / plants).toFixed(1) : 0;
+  const money = Math.max(0, (kg1 - retKg) * p1 + kg2 * p2);
+  document.getElementById('hCalcPreview').textContent = `Итого 1 сорт: ${kg1.toFixed(2)} кг · Сбор с куста: ${gPlant} г/куст`;
+  document.getElementById('hMoneyPreview').textContent = `Сумма к оплате: ${Math.round(money).toLocaleString('ru-RU')} ₽`;
+}
+
+function saveHarvest() {
+  const date = document.getElementById('hDate').value || todayLocal();
+  const obj = document.getElementById('hObj').value;
+  const client = document.getElementById('hClient').value || 'Сеть Табрис';
+  const k100 = parseInt(document.getElementById('hK100').value, 10) || 0;
+  const k200 = parseInt(document.getElementById('hK200').value, 10) || 0;
+  const k250 = parseInt(document.getElementById('hK250').value, 10) || 0;
+  const k500 = parseInt(document.getElementById('hK500').value, 10) || 0;
+  const boxes = parseInt(document.getElementById('hBoxes').value, 10) || 0;
+  const dirKg = parseFloat(document.getElementById('hDirectKg').value) || 0;
+  const kg1 = r3(k100 * 0.1 + k200 * 0.2 + k250 * 0.25 + k500 * 0.5 + dirKg);
+  const kg2 = parseFloat(document.getElementById('hKg2').value) || 0;
+  const retKg = parseFloat(document.getElementById('hReturnKg').value) || 0;
+  const p1 = parseFloat(document.getElementById('hPrice1').value) || 0;
+  const p2 = parseFloat(document.getElementById('hPrice2').value) || 0;
+  const payForm = document.getElementById('hPayForm').value;
+  const payTerm = document.getElementById('hPayTerm').value;
+  const note = (document.getElementById('hNote').value || '').trim();
+
+  if (kg1 + kg2 + retKg <= 0) { toast('Укажите количество коррексов или вес ягоды!'); return; }
+
+  const p = date.split('-');
+  const dueDt = new Date(Number(p), Number(p) - 1, Number(p) + (payTerm === 'defer8' ? 8 : 0));
+  const dueDate = dueDt.getFullYear() + '-' + String(dueDt.getMonth() + 1).padStart(2, '0') + '-' + String(dueDt.getDate()).padStart(2, '0');
+  const totalMoney = Math.round(Math.max(0, (kg1 - retKg) * p1 + kg2 * p2));
+  const paid = (payForm === 'Наличные' && payTerm === 'now') || (payTerm === 'now' && totalMoney === 0);
+
+  const rec = { id: editingHarvestId || Date.now(), date, obj, client, k100, k200, k250, k500, boxes, dirKg, kg1, kg2, retKg, p1, p2, totalMoney, payForm, payTerm, dueDate, paid, note };
+  if (editingHarvestId) {
+    const idx = harvestData.findIndex(x => x.id === editingHarvestId);
+    if (idx !== -1) { rec.paid = harvestData[idx].paid; harvestData[idx] = rec; }
+  } else {
+    harvestData.unshift(rec);
+  }
+  saveHarvestAndTare(); cancelHarvestEdit(); renderHarvest(); toast('✅ Запись сохранена, тара списана!');
+}
+
+function editHarvest(id) {
+  const r = harvestData.find(x => x.id === id); if (!r) return;
+  editingHarvestId = id;
+  document.getElementById('hFormTitle').textContent = '✏️ Редактирование записи за ' + r.date;
+  document.getElementById('hDate').value = r.date;
+  document.getElementById('hObj').value = r.obj || 'Оба зала (17 152 куста)';
+  document.getElementById('hClient').value = r.client || 'Сеть Табрис';
+  document.getElementById('hK100').value = r.k100 || 0;
+  document.getElementById('hK200').value = r.k200 || 0;
+  document.getElementById('hK250').value = r.k250 || 0;
+  document.getElementById('hK500').value = r.k500 || 0;
+  document.getElementById('hBoxes').value = r.boxes || 0;
+  document.getElementById('hDirectKg').value = r.dirKg !== undefined ? r.dirKg : (r.z1 || 0) + (r.z2 || 0);
+  document.getElementById('hPrice1').value = r.p1 || 500;
+  document.getElementById('hKg2').value = r.kg2 || 0;
+  document.getElementById('hPrice2').value = r.p2 || 200;
+  document.getElementById('hReturnKg').value = r.retKg || 0;
+  document.getElementById('hPayForm').value = r.payForm || 'Безнал';
+  document.getElementById('hPayTerm').value = r.payTerm || 'now';
+  document.getElementById('hNote').value = r.note || '';
+  document.getElementById('hBtnSave').textContent = '💾 Сохранить изменения';
+  document.getElementById('hBtnCancel').style.display = 'inline-flex';
+  calcHarvestForm();
+}
+
+function cancelHarvestEdit() {
+  editingHarvestId = null;
+  document.getElementById('hFormTitle').textContent = '🍓 Новая запись: Сбор / Отгрузка / Возврат от сетей';
+  document.getElementById('hBtnSave').textContent = '💾 Записать отгрузку / сбор';
+  document.getElementById('hBtnCancel').style.display = 'none';
+  ['hK100','hK200','hK250','hK500','hBoxes','hDirectKg','hKg2','hReturnKg'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 0; });
+  document.getElementById('hNote').value = '';
+  calcHarvestForm();
+}
+
+function toggleHarvestPaid(id) {
+  const r = harvestData.find(x => x.id === id);
+  if (r) { r.paid = !r.paid; saveHarvestAndTare(); renderHarvest(); }
+}
+
+function deleteHarvest(id) {
+  harvestData = harvestData.filter(x => x.id !== id);
+  saveHarvestAndTare(); renderHarvest();
+}
+
+function renderHarvest() {
+  initHarvestAndTare();
+  const tb = document.getElementById('harvestBody'); if (!tb) return;
+  const fCl = document.getElementById('hFilterClient').value || 'ALL';
+  const fPay = document.getElementById('hFilterPay').value || 'ALL';
+  const today = todayLocal();
+
+  let totKg1 = 0, totKg2 = 0, totRet = 0, totRev = 0, totCash = 0, totBank = 0, totDebt = 0;
+  harvestData.forEach(r => {
+    const k1 = r.kg1 !== undefined ? r.kg1 : ((r.z1 || 0) + (r.z2 || 0));
+    const k2 = r.kg2 || 0, ret = r.retKg || 0, rev = r.totalMoney || 0;
+    totKg1 += k1; totKg2 += k2; totRet += ret; totRev += rev;
+    if (r.paid) { if (r.payForm === 'Наличные') totCash += rev; else totBank += rev; }
+    else totDebt += rev;
+  });
+
+  const totAll = totKg1 + totKg2;
+  const pct1 = totAll > 0 ? Math.round((totKg1 / totAll) * 100) : 0;
+  document.getElementById('hvKpiRow').innerHTML =
+    `<div class="stat-box"><div style="font-size:11px;color:var(--muted)">Всего собрано</div><div class="val">${totAll.toFixed(1)} кг</div><div class="hv-note">${(totAll*1000/17152).toFixed(0)} г/куст</div></div>` +
+    `<div class="stat-box"><div style="font-size:11px;color:var(--success)">1 сорт (товарный)</div><div class="val" style="color:var(--success)">${totKg1.toFixed(1)} кг</div><div class="hv-note">${pct1}% от сбора</div></div>` +
+    `<div class="stat-box"><div style="font-size:11px;color:var(--warning)">2 сорт / Возвраты</div><div class="val" style="color:var(--warning)">${totKg2.toFixed(1)} / ${totRet.toFixed(1)} кг</div></div>` +
+    `<div class="stat-box"><div style="font-size:11px;color:var(--primary)">Выручка (Нал/Безнал)</div><div class="val" style="color:var(--primary)">${Math.round(totRev).toLocaleString('ru-RU')} ₽</div><div class="hv-note">Нал: ${Math.round(totCash).toLocaleString()} · Безнал: ${Math.round(totBank).toLocaleString()}</div></div>` +
+    `<div class="stat-box"><div style="font-size:11px;color:var(--danger)">Дебиторка (долг сетей)</div><div class="val" style="color:var(--danger)">${Math.round(totDebt).toLocaleString('ru-RU')} ₽</div></div>`;
+
+  const last3 = harvestData.filter(r => (r.kg1 || r.z1 || r.z2) > 0).slice(0, 3);
+  if (last3.length > 0) {
+    const avgPerPick = last3.reduce((s, r) => s + (r.kg1 !== undefined ? r.kg1 : (r.z1 || 0) + (r.z2 || 0)), 0) / last3.length;
+    const weekForecast = avgPerPick * 3;
+    document.getElementById('hvForecastBox').innerHTML = `📈 <b>Прогноз товарного сбора (1 сорт) на ближайшие 7 дней:</b> ~<b>${weekForecast.toFixed(1)} кг</b> (средний сбор за последние ${last3.length} сб.: ${avgPerPick.toFixed(1)} кг, ${(avgPerPick*1000/17152).toFixed(1)} г/куст).`;
+  } else {
+    document.getElementById('hvForecastBox').innerHTML = `📈 <b>Прогноз сборов:</b> появится автоматически после первого записанного сбора.`;
+  }
+
+  tb.innerHTML = '';
+  harvestData.slice().sort(cmpDate).reverse().forEach(r => {
+    if (fCl !== 'ALL' && (r.client || '') !== fCl) return;
+    if (fPay === 'PAID' && !r.paid) return;
+    if (fPay === 'UNPAID' && r.paid) return;
+    const k1 = r.kg1 !== undefined ? r.kg1 : ((r.z1 || 0) + (r.z2 || 0));
+    const pack = [];
+    if (r.k100) pack.push(`100г×${r.k100}`); if (r.k200) pack.push(`200г×${r.k200}`);
+    if (r.k250) pack.push(`250г×${r.k250}`); if (r.k500) pack.push(`500г×${r.k500}`);
+    if (r.dirKg) pack.push(`ящ:${r.dirKg}кг`);
+    const overdue = !r.paid && r.dueDate && r.dueDate < today;
+    const stBadge = r.paid ? `<span class="badge badge-fact" onclick="toggleHarvestPaid(${r.id})">✅ Оплачено</span>` : `<span class="badge ${overdue?'badge-warn':'badge-plan'}" onclick="toggleHarvestPaid(${r.id})">${overdue?'🔴 Просрочено':'⏳ Ждём до ' + fmtRuDate(r.dueDate)}</span>`;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${fmtRuDate(r.date)}</b></td><td><small>${escHtml(r.obj || 'Оба зала')}</small></td><td><b>${escHtml(r.client || '—')}</b></td>` +
+      `<td><b>${k1.toFixed(2)} кг</b><br><span class="hv-note">${pack.join(', ')}</span></td>` +
+      `<td>${(r.kg2 || 0).toFixed(2)} кг</td><td style="color:${r.retKg?'var(--danger)':'inherit'}">${(r.retKg || 0).toFixed(2)} кг</td>` +
+      `<td><b>${Math.round(r.totalMoney || 0).toLocaleString('ru-RU')} ₽</b></td>` +
+      `<td>${escHtml(r.payForm || 'Безнал')}<br><span class="hv-note">${r.payTerm === 'defer8' ? 'Отсрочка 8 дн.' : 'Сразу'}</span></td>` +
+      `<td>${stBadge}</td>` +
+      `<td style="white-space:nowrap;"><button class="btn btn-xs btn-sec" onclick="editHarvest(${r.id})">✏️</button> <button class="btn btn-xs btn-danger" onclick="deleteHarvest(${r.id})">✕</button></td>`;
+    tb.appendChild(tr);
+  });
+  renderTareStock();
+}
+
+let currentTareMoveType = 'in';
+function toggleTareMoveBox(type) {
+  currentTareMoveType = type;
+  const box = document.getElementById('tareMoveBox');
+  box.style.display = 'block';
+  document.getElementById('tmTitle').textContent = type === 'in' ? '➕ Закупка тары (Приход на склад)' : '➖ Списание брака / порчи тары';
+  const sel = document.getElementById('tmItem'); sel.innerHTML = '';
+  tareData.items.forEach(it => { const o = document.createElement('option'); o.value = it.id; o.textContent = it.name; sel.appendChild(o); });
+}
+function saveTareMove() {
+  const date = document.getElementById('tmDate').value || todayLocal();
+  const itemId = document.getElementById('tmItem').value;
+  const qty = parseInt(document.getElementById('tmQty').value, 10) || 0;
+  const note = (document.getElementById('tmNote').value || '').trim();
+  if (!itemId || qty <= 0) return;
+  tareData.moves.unshift({id: Date.now(), date, itemId, type: currentTareMoveType, qty, note});
+  document.getElementById('tareMoveBox').style.display = 'none';
+  document.getElementById('tmNote').value = '';
+  saveHarvestAndTare(); renderTareStock(); toast('Движение тары записано!');
+}
+function addCustomTarePrompt() {
+  const nm = prompt('Название новой позиции тары (например: Этикетка Хадэмар или Пинетка 1 кг):');
+  if (nm && nm.trim()) {
+    tareData.items.push({id: 't_' + Date.now(), name: nm.trim(), init: 0});
+    saveHarvestAndTare(); renderTareStock();
+  }
+}
+function updateTareInit(id, val) {
+  const it = tareData.items.find(x => x.id === id);
+  if (it) { it.init = parseInt(val, 10) || 0; saveHarvestAndTare(); renderTareStock(); }
+}
+function renderTareStock() {
+  const tb = document.getElementById('tareStockBody'); if (!tb) return; tb.innerHTML = '';
+  const autoUsed = {k100: 0, k200: 0, k250: 0, k500: 0, box: 0};
+  harvestData.forEach(r => {
+    autoUsed.k100 += (r.k100 || 0); autoUsed.k200 += (r.k200 || 0);
+    autoUsed.k250 += (r.k250 || 0); autoUsed.k500 += (r.k500 || 0); autoUsed.box += (r.boxes || 0);
+  });
+  tareData.items.forEach(it => {
+    let inc = 0, woff = 0;
+    tareData.moves.forEach(m => { if (m.itemId === it.id) { if (m.type === 'in') inc += m.qty; else woff += m.qty; } });
+    const used = autoUsed[it.id] || 0;
+    const bal = (it.init || 0) + inc - used - woff;
+    const low = bal < 500;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${escHtml(it.name)}</b></td><td><input type="number" style="width:80px;" value="${it.init || 0}" onchange="updateTareInit('${it.id}', this.value)"></td><td style="color:var(--success);font-weight:700;">+${inc}</td><td>${used}</td><td>${woff}</td><td style="font-weight:700;color:${low?'var(--danger)':'var(--success)'};">${bal} шт. ${low?'⚠️':''}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function printHarvestRegistry() {
+  let rows = '', tot = 0;
+  harvestData.slice().sort(cmpDate).forEach((r, i) => {
+    const k1 = r.kg1 !== undefined ? r.kg1 : ((r.z1 || 0) + (r.z2 || 0)); tot += (r.totalMoney || 0);
+    rows += `<tr><td>${i+1}</td><td>${fmtRuDate(r.date)}</td><td>${escHtml(r.client||'—')}</td><td>${k1.toFixed(2)} кг</td><td>${(r.kg2||0).toFixed(2)} кг</td><td>${(r.retKg||0).toFixed(2)} кг</td><td class="n">${Math.round(r.totalMoney||0)} ₽</td><td>${r.payForm||''} (${r.paid?'Оплачено':'Долг'})</td></tr>`;
+  });
+  openPrintWindow(`<h2>Реестр отгрузок ягоды — Хадэмар</h2><table><thead><tr><th>№</th><th>Дата</th><th>Контрагент</th><th>1 сорт</th><th>2 сорт</th><th>Возврат</th><th>Сумма</th><th>Оплата</th></tr></thead><tbody>${rows}</tbody></table><div style="text-align:right;font-weight:bold;margin-top:10px;">Итого: ${Math.round(tot).toLocaleString('ru-RU')} ₽</div>`, 'reestr_otgruzok');
+}
+
+function printTarePurchaseRegistry() {
+  const ins = tareData.moves.filter(m => m.type === 'in');
+  if (!ins.length) { toast('Закупок тары пока не записано.'); return; }
+  let rows = '';
+  ins.forEach((m, i) => {
+    const it = tareData.items.find(x => x.id === m.itemId);
+    rows += `<tr><td>${i+1}</td><td>${fmtRuDate(m.date)}</td><td><b>${escHtml(it ? it.name : m.itemId)}</b></td><td class="n">${m.qty} шт.</td><td>${escHtml(m.note || '—')}</td></tr>`;
+  });
+  openPrintWindow(`<h2>Реестр закупки тары и коррексов — Хадэмар</h2><table><thead><tr><th>№</th><th>Дата</th><th>Наименование тары</th><th>Количество</th><th>Поставщик / Примечание</th></tr></thead><tbody>${rows}</tbody></table>`, 'reestr_zakupki_tary');
+}
+
+function exportHarvestCsv() {
+  let csv = "\uFEFFДата;Объект;Контрагент;1 сорт кг;2 сорт кг;Возврат кг;Сумма;Форма оплаты;Статус\n";
+  harvestData.forEach(r => { const k1 = r.kg1 !== undefined ? r.kg1 : ((r.z1||0)+(r.z2||0)); csv += `${r.date};"${r.obj||''}";"${r.client||''}";${k1};${r.kg2||0};${r.retKg||0};${r.totalMoney||0};"${r.payForm||''}";"${r.paid?'Оплачено':'Долг'}"\n`; });
+  downloadBlob(csv, 'text/csv;charset=utf-8;', 'harvest_sales.csv');
+}
+
+function copyAgroDailyReport() {
+  const dt = document.getElementById('hDate').value || todayLocal();
+  const w = waterData.find(x => x.date === dt);
+  const trs = calData.filter(x => x.date === dt && x.status === 'ФАКТ');
+  const hvs = harvestData.filter(x => x.date === dt);
+  let k1 = 0, k2 = 0, rev = 0; hvs.forEach(r => { k1 += (r.kg1||0); k2 += (r.kg2||0); rev += (r.totalMoney||0); });
+  const txt = `📊 Сводка агронома Хадэмар (${fmtRuDate(dt)}):\n` +
+    (w ? `• Полив: З1 ${w.z1_ml}мл (EC ${w.z1_ec}, pH ${w.z1_ph}), З2 ${w.z2_ml}мл (EC ${w.z2_ec}, pH ${w.z2_ph})\n` : '') +
+    `• Обработки/замесы: ${trs.length ? trs.map(x => x.name).join(', ') : 'не проводились'}\n` +
+    `• Сбор и отгрузка: 1 сорт — ${k1.toFixed(1)} кг, 2 сорт — ${k2.toFixed(1)} кг (Выручка: ${Math.round(rev).toLocaleString('ru-RU')} ₽)`;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt);
+  alert('Отчёт скопирован:\n\n' + txt);
+}
+ function openPrintWindow(html, name){
+  const ov = document.getElementById('printArea');
+  ov.innerHTML = `<div class="pa-bar"><button class="btn btn-sm" onclick="window.print()">🖨️ Печать</button><button class="btn btn-sm btn-sec" onclick="closePrintArea()">✕ Закрыть</button></div>` + html;
+  ov.style.display = 'block'; document.body.classList.add('printing');
+}
+function closePrintArea() { document.getElementById('printArea').style.display = 'none'; document.body.classList.remove('printing'); }
+function downloadBlob(content, type, filename) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], {type})); a.download = filename; a.click(); }
+function toggleTheme() { document.body.classList.toggle('dark'); }
+
+const DEFAULT_GAS_URL = 'https://google.com';
+function getGasUrl() { return (localStorage.getItem('hdm_gas_url') || DEFAULT_GAS_URL).trim(); }
+function promptCloudUrl() { const next = prompt('URL Google Apps Script (/exec):', getGasUrl()); if (next !== null && next.trim()) { localStorage.setItem('hdm_gas_url', next.trim()); syncFromCloudManual(); } }
+function exportFullBackup() { downloadBlob(JSON.stringify({app:"HADEMAR_AGRO_DB",version:"7.0",exportedAt:new Date().toISOString(),calData,stockData,waterData,harvestData,customRecipes}, null, 2), 'application/json', `hademar_backup_${todayLocal()}.json`); }
+function importFullBackup(e) {
+  const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = ev => { try { const d = JSON.parse(ev.target.result); if (Array.isArray(d.calData)) calData = d.calData; if (Array.isArray(d.stockData)) stockData = d.stockData; if (Array.isArray(d.waterData)) waterData = d.waterData; if (Array.isArray(d.harvestData)) harvestData = d.harvestData; if (Array.isArray(d.customRecipes)) customRecipes = d.customRecipes; recalculateStockFromCalendar(); saveData(); renderCal(); renderTanks(); renderStock(); renderWater(); renderJournal(); fillMixRecipeSelect(); renderMix(); toast('База успешно загружена!'); } catch (err) { toast('Ошибка JSON: ' + err.message); } };
+  r.readAsText(f);
+}
+async function syncFromCloudManual() {
+  const url = getGasUrl(); if (!url) return; document.getElementById('cloudDot').textContent = '🟡';
+  try {
+    const resp = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=get&t=' + Date.now());
+    const json = await resp.json(), d = json.data || json;
+    if (d && Array.isArray(d.calData)) { calData = d.calData; if (Array.isArray(d.stockData)) stockData = d.stockData; if (Array.isArray(d.waterData)) waterData = d.waterData; if (Array.isArray(d.harvestData)) harvestData = d.harvestData; if (Array.isArray(d.customRecipes)) customRecipes = d.customRecipes; recalculateStockFromCalendar(); saveData(); renderCal(); renderTanks(); renderStock(); renderWater(); renderJournal(); fillMixRecipeSelect(); renderMix(); }
+    document.getElementById('cloudDot').textContent = '🟢'; document.getElementById('cloudText').textContent = 'Синхронизировано';
+  } catch (e) { document.getElementById('cloudDot').textContent = '🔴'; }
+}
+async function syncToCloudManual() {
+  const url = getGasUrl(); if (!url) return; document.getElementById('cloudDot').textContent = '🟡';
+  try {
+    await fetch(url, { method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({app:'Hademar_Agronomic_System',version:'7.0',savedAt:new Date().toISOString(),calData,stockData,waterData,harvestData,customRecipes}) });
+    document.getElementById('cloudDot').textContent = '🟢'; document.getElementById('cloudText').textContent = 'В облаке';
+  } catch (e) { document.getElementById('cloudDot').textContent = '🔴'; }
+}
+function triggerCloudSave() { clearTimeout(window._cT); window._cT = setTimeout(syncToCloudManual, 1500); }
+
+document.addEventListener('DOMContentLoaded', () => {
+  initStorage(); recalculateStockFromCalendar();
+  document.getElementById('wDate').value = todayLocal(); document.getElementById('hDate').value = todayLocal();
+  calcWaterForm(); renderCal(); renderTanks(); renderWater(); renderJournal(); fillMixRecipeSelect(); renderMix(); renderStock(); renderHarvest();
+  setTimeout(syncFromCloudManual, 700);
+});
+</script>
+</body>
+</html>
