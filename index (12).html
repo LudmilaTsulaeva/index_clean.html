@@ -1293,7 +1293,7 @@ function closePrintArea() { document.getElementById('printArea').style.display =
 function downloadBlob(content, type, filename) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], {type})); a.download = filename; a.click(); }
 function toggleTheme() { document.body.classList.toggle('dark'); }
 
-const DEFAULT_GAS_URL = 'https://google.com';
+const DEFAULT_GAS_URL = '';
 function getGasUrl() { return (localStorage.getItem('hdm_gas_url') || DEFAULT_GAS_URL).trim(); }
 function promptCloudUrl() { const next = prompt('URL Google Apps Script (/exec):', getGasUrl()); if (next !== null && next.trim()) { localStorage.setItem('hdm_gas_url', next.trim()); syncFromCloudManual(); } }
 function exportFullBackup() { downloadBlob(JSON.stringify({app:"HADEMAR_AGRO_DB",version:"7.0",exportedAt:new Date().toISOString(),calData,stockData,waterData,harvestData,customRecipes}, null, 2), 'application/json', `hademar_backup_${todayLocal()}.json`); }
@@ -1324,7 +1324,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initStorage(); recalculateStockFromCalendar();
   document.getElementById('wDate').value = todayLocal(); document.getElementById('hDate').value = todayLocal();
   calcWaterForm(); renderCal(); renderTanks(); renderWater(); renderJournal(); fillMixRecipeSelect(); renderMix(); renderStock(); renderHarvest();
-  setTimeout(syncFromCloudManual, 700);
+  // setTimeout(syncFromCloudManual, 700);
 });
 </script>
 </body>
