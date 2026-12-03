@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Хадэмар — Агротехкарта, Полив и Склад v7.0</title>
+<title>Агротехкарта, Полив и Склад v7.0</title>
 <meta name="theme-color" content="#1b5e20">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍓</text></svg>">
 <style>
@@ -82,8 +82,8 @@ main>section.on{display:block!important}
 <body>
 <header>
   <div>
-    <div class="logo-title">🍓 ХАДЭМАР v7.0 — Агротехкарта, Полив и Склад</div>
-    <div class="logo-sub">17 152 куста (0.31 га) • Зал 1 (3712 кап.) • Зал 2 (4864 кап.) • Flevo Berry</div>
+    <div class="logo-title">🍓 Агротехкарта, Полив и Склад v7.0</div>
+    <div class="logo-sub">Управление агротехкартой, складом и урожаем</div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
     <div style="display:flex;align-items:center;gap:6px;background:var(--bg);padding:3px 8px;border-radius:6px;border:1px solid var(--border);font-size:11px;">
@@ -112,9 +112,8 @@ main>section.on{display:block!important}
   <button class="nav-btn" onclick="setTab('rules')">🐝 Регламент и Шмели</button>
   <button class="nav-btn" onclick="setTab('harvest')">🍓 Учёт урожая</button>
 </nav>
-<!-- --- КОНЕЦ ЧАСТИ 1 --- -->
 <main>
-  <!-- ВКЛАДКА 1: КАЛЕНДАРЬ ОБРАБОТОК (БЕЗ ЗАМЕСОВ) -->
+  <!-- ВКЛАДКА 1: КАЛЕНДАРЬ ОБРАБОТОК -->
   <section id="pane_cal" class="on">
     <div class="card">
       <div class="card-title">
@@ -125,7 +124,6 @@ main>section.on{display:block!important}
           <button class="btn btn-sec btn-sm" id="btnFltFact" onclick="filterCal('ФАКТ')">Факт (<span id="cntFact">0</span>)</button>
         </div>
       </div>
-
       <div style="margin-bottom:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <input type="text" id="calSearch" placeholder="Поиск по препарату или цели..." style="width:210px;" oninput="renderCal()">
         <select id="calWayFilter" onchange="renderCal()" style="width:140px;">
@@ -145,7 +143,6 @@ main>section.on{display:block!important}
           <button class="btn btn-sm btn-sec" onclick="exportCalCsv()">📥 CSV</button>
         </div>
       </div>
-
       <div class="table-wrap">
         <table>
           <thead>
@@ -165,7 +162,7 @@ main>section.on{display:block!important}
     </div>
   </section>
 
-  <!-- НОВАЯ ВКЛАДКА: ЕЖЕНЕДЕЛЬНЫЕ ЗАМЕСЫ ПИТАНИЯ (1:100) -->
+  <!-- НОВАЯ ВКЛАДКА: ЕЖЕНЕДЕЛЬНЫЕ ЗАМЕСЫ ПИТАНИЯ -->
   <section id="pane_tanks">
     <div class="card">
       <div class="card-title">
@@ -211,7 +208,7 @@ main>section.on{display:block!important}
       </div>
       <div class="grid-2">
         <div style="border:1px solid var(--border);border-radius:8px;padding:12px;">
-          <div style="font-weight:700;margin-bottom:10px;font-size:13px;color:var(--primary);">Зал 1 (3712 кап., контр. ряд 232 кап.)</div>
+          <div style="font-weight:700;margin-bottom:10px;font-size:13px;color:var(--primary);">Зал 1 (контр. ряд)</div>
           <div class="f-row"><span>Подача на капельницу, мл:</span><input type="number" id="z1ml" value="140" oninput="calcWaterForm()"></div>
           <div class="f-row"><span>Дренаж контр. ряда, л:</span><input type="number" step="0.1" id="z1dr" value="7.5" oninput="calcWaterForm()"></div>
           <div class="f-row"><span>EC дренажа (цель 1.8–2.1):</span><input type="number" step="0.01" id="z1ec" value="1.95"></div>
@@ -222,7 +219,7 @@ main>section.on{display:block!important}
           </div>
         </div>
         <div style="border:1px solid var(--border);border-radius:8px;padding:12px;">
-          <div style="font-weight:700;margin-bottom:10px;font-size:13px;color:var(--primary);">Зал 2 (4864 кап., контр. ряд 304 кап.)</div>
+          <div style="font-weight:700;margin-bottom:10px;font-size:13px;color:var(--primary);">Зал 2 (контр. ряд)</div>
           <div class="f-row"><span>Подача на капельницу, мл:</span><input type="number" id="z2ml" value="140" oninput="calcWaterForm()"></div>
           <div class="f-row"><span>Дренаж контр. ряда, л:</span><input type="number" step="0.1" id="z2dr" value="9.8" oninput="calcWaterForm()"></div>
           <div class="f-row"><span>EC дренажа (цель 1.8–2.1):</span><input type="number" step="0.01" id="z2ec" value="1.92"></div>
@@ -244,7 +241,7 @@ main>section.on{display:block!important}
       </div>
     </div>
   </section>
-<!-- --- КОНЕЦ ЧАСТИ 2 --- -->
+
   <!-- ВКЛАДКА: ЖУРНАЛ СПИСАНИЙ -->
   <section id="pane_jour">
     <div class="card">
@@ -261,19 +258,17 @@ main>section.on{display:block!important}
     </div>
   </section>
 
-  <!-- ВКЛАДКА: КАЛЬКУЛЯТОР МАТОЧНЫХ РАСТВОРОВ + СВОЙ РЕЦЕПТ -->
+  <!-- ВКЛАДКА: КАЛЬКУЛЯТОР МАТОЧНЫХ РАСТВОРОВ -->
   <section id="pane_mix">
     <div class="card">
       <div class="card-title">
         <span>⚗️ Калькулятор маточных растворов (А + Б + Кислота)</span>
         <button class="btn btn-sm" style="background:var(--success);" onclick="toggleCustomRecipeBox()">➕ Добавить свой рецепт замеса</button>
       </div>
-
-      <!-- ФОРМА СОЗДАНИЯ СВОЕГО РЕЦЕПТА -->
       <div id="customRecipeBox" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:14px;">
         <div style="font-weight:700;margin-bottom:8px;color:var(--primary);">➕ Новый рецепт маточного замеса (на 500 л)</div>
         <div class="grid-3" style="margin-bottom:8px;">
-          <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px;">Название фазы / рецепта *</label><input type="text" id="crTitle" placeholder="Напр: Пик плодоношения (Калий+)" style="width:100%;"></div>
+          <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px;">Название фазы / рецепта *</label><input type="text" id="crTitle" placeholder="Напр: Пик плодоношения" style="width:100%;"></div>
           <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px;">Целевой EC</label><input type="text" id="crEc" value="1.8–2.0" style="width:100%;"></div>
           <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px;">Целевой pH</label><input type="text" id="crPh" value="5.6–5.8" style="width:100%;"></div>
         </div>
@@ -329,19 +324,16 @@ main>section.on{display:block!important}
           <button class="btn btn-sec btn-sm" onclick="setStockDateMode('season')">Весь сезон</button>
         </div>
       </div>
-
       <div class="grid-3" style="margin-bottom:14px;">
         <div class="stat-box"><div style="font-size:11px;color:var(--muted)">Всего позиций</div><div class="val" id="stTotal">0</div></div>
         <div class="stat-box"><div style="font-size:11px;color:var(--danger)">Дефицит <span id="stDefDateLbl"></span></div><div class="val" id="stDefCount" style="color:var(--danger)">0</div></div>
         <div class="stat-box"><div style="font-size:11px;color:var(--primary)">Сумма дозакупки на дату</div><div class="val" id="stDefSum" style="color:var(--primary)">0 ₽</div></div>
       </div>
-
       <div style="display:flex;gap:12px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
         <input type="text" id="stSearch" placeholder="Поиск товара..." style="width:240px;" oninput="renderStock()">
         <label style="font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="stOnlyDef" onchange="renderStock()"> Только дефицит</label>
         <button class="btn btn-sm" style="margin-left:auto;background:var(--success);" onclick="openAddStockModal()">+ Купить новое удобрение / препарат</button>
       </div>
-
       <div id="addStockPanel" style="display:none;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <strong style="font-size:13px;color:var(--primary);">➕ Добавление / Закупка препарата на склад</strong>
@@ -360,7 +352,6 @@ main>section.on{display:block!important}
           <button class="btn btn-sm btn-sec" onclick="closeAddStockModal()">Отмена</button>
         </div>
       </div>
-
       <div class="table-wrap">
         <table>
           <thead><tr><th style="width:30px;">№</th><th>Наименование</th><th style="width:45px;">Ед.</th><th style="width:75px;">Остаток</th><th style="width:75px;">Приход</th><th style="width:85px;">ФАКТ</th><th style="width:80px;">ПЛАН</th><th style="width:85px;">Прогноз</th><th style="width:75px;">Цена, ₽</th><th style="width:105px;">К закупке</th><th style="width:85px;"></th></tr></thead>
@@ -375,8 +366,9 @@ main>section.on{display:block!important}
     <div class="card" style="border-left:4px solid var(--danger);"><div class="card-title" style="color:var(--danger);">⛔ КРИТИЧЕСКИЙ ЗАПРЕТ (ШМЕЛИ)</div><p style="font-size:13px;line-height:1.6;">Строжайше запрещены неоникотиноиды, фосфорорганика и синтетические пиретроиды: <b>Актара, Актеллик, Децис, Каратэ Зеон, Теппеки</b>. Окно работы шмелей: <b>+14…+28 °C</b>.</p></div>
     <div class="card" style="border-left:4px solid var(--warning);"><div class="card-title" style="color:var(--warning);">⚠️ Совместимость в баковых смесях</div><p style="font-size:13px;line-height:1.6;"><b>Кальций (МИР Кальций Бор, Лебозол):</b> ЗАПРЕЩЕНО смешивать с сульфатами, фосфатами, Скудо и Силиплантом. <b>Силиплант:</b> строго СОЛО. <b>Азотная кислота:</b> вливать в воду ДО удобрений.</p></div>
   </section>
+
+  <!-- ВКЛАДКА: УЧЕТ УРОЖАЯ -->
   <section id="pane_harvest">
-    <!-- КАРТОЧКИ KPI И ПРОГНОЗ -->
     <div class="card">
       <div class="card-title">
         <span>📊 Сводка урожая, реализации и расчётов с покупателями</span>
@@ -385,8 +377,6 @@ main>section.on{display:block!important}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:10px;" id="hvKpiRow"></div>
       <div id="hvForecastBox" style="background:var(--table-stripe);padding:8px 12px;border-radius:6px;font-size:12px;border-left:4px solid var(--primary);"></div>
     </div>
-
-    <!-- ФОРМА ЗАПИСИ СБОРА / ОТГРУЗКИ / ВОЗВРАТА -->
     <div class="card">
       <div class="card-title">
         <span id="hFormTitle">🍓 Новая запись: Сбор / Отгрузка / Возврат от сетей</span>
@@ -396,9 +386,9 @@ main>section.on{display:block!important}
         <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Дата операции:</label><input type="date" id="hDate" style="width:100%;"></div>
         <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Объект / Зал:</label>
           <select id="hObj" style="width:100%;" onchange="calcHarvestForm()">
-            <option value="Оба зала (17 152 куста)">Оба зала (17 152 куста)</option>
-            <option value="Зал 1 (7 424 куста)">Зал 1 (7 424 куста)</option>
-            <option value="Зал 2 (9 728 кустов)">Зал 2 (9 728 куста)</option>
+            <option value="Оба зала">Оба зала</option>
+            <option value="Зал 1">Зал 1</option>
+            <option value="Зал 2">Зал 2</option>
             <option value="Хутор Колос">Хутор Колос</option>
           </select>
         </div>
@@ -409,8 +399,6 @@ main>section.on{display:block!important}
           </div>
         </div>
       </div>
-
-      <!-- ФАСОВКА КОРРЕКСАМИ (100/200/250/500 г) И ПРЯМОЙ ВЕС -->
       <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;">
         <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;">1. Фасовка коррексами (автопересчёт в кг и автосписание со склада тары) и прямой вес:</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;">
@@ -423,8 +411,6 @@ main>section.on{display:block!important}
         </div>
         <div style="margin-top:6px;font-size:12px;color:var(--success);font-weight:700;" id="hCalcPreview">Итого 1 сорт: 0.00 кг (0 г/куст)</div>
       </div>
-
-      <!-- КАЧЕСТВО, ЦЕНЫ, ВОЗВРАТ ОТ СЕТЕЙ И УСЛОВИЯ ОПЛАТЫ -->
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px;">
         <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Цена 1 сорта (₽/кг):</label><input type="number" step="1" min="0" id="hPrice1" value="500" style="width:100%;" oninput="calcHarvestForm()"></div>
         <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Некондиция / 2 сорт (кг):</label><input type="number" step="0.01" min="0" id="hKg2" value="0" style="width:100%;" oninput="calcHarvestForm()"></div>
@@ -433,7 +419,6 @@ main>section.on{display:block!important}
         <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Форма оплаты:</label><select id="hPayForm" style="width:100%;"><option value="Безнал">🏦 Безнал</option><option value="Наличные">💵 Наличные</option></select></div>
         <div><label style="font-size:11px;font-weight:600;display:block;margin-bottom:3px;">Условия оплаты:</label><select id="hPayTerm" style="width:100%;"><option value="now">Оплата сразу</option><option value="defer8">Отсрочка (8 дней)</option></select></div>
       </div>
-
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="text" id="hNote" placeholder="Примечание / причина возврата (если есть)..." style="flex:2;min-width:200px;">
         <div style="font-size:13px;font-weight:700;" id="hMoneyPreview">Сумма отгрузки: 0 ₽</div>
@@ -441,7 +426,6 @@ main>section.on{display:block!important}
       </div>
     </div>
 
-    <!-- РЕЕСТР ОТГРУЗОК И КОНТРОЛЬ ОПЛАТ -->
     <div class="card">
       <div class="card-title">
         <span>📒 Реестр сборов, отгрузок и расчётов с сетями</span>
@@ -460,7 +444,6 @@ main>section.on{display:block!important}
       </div>
     </div>
 
-    <!-- ВСТРОЕННЫЙ СКЛАД ТАРЫ И КОРРЕКСОВ -->
     <div class="card">
       <div class="card-title">
         <span>📦 Склад тары и коррексов (автосписание по сборам + закупки)</span>
@@ -471,7 +454,6 @@ main>section.on{display:block!important}
           <button class="btn btn-sec btn-sm" onclick="printTarePurchaseRegistry()">🖨️ Печать реестра закупки тары</button>
         </div>
       </div>
-
       <div id="tareMoveBox" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;">
         <div style="font-weight:700;margin-bottom:8px;" id="tmTitle">➕ Закупка тары (Приход на склад)</div>
         <div class="grid-3" style="margin-bottom:8px;">
@@ -485,7 +467,6 @@ main>section.on{display:block!important}
           <button class="btn btn-sm btn-sec" onclick="document.getElementById('tareMoveBox').style.display='none'">Отмена</button>
         </div>
       </div>
-
       <div class="table-wrap">
         <table>
           <thead><tr><th>Наименование тары</th><th>Начальный остаток, шт</th><th>Закуплено (Приход), шт</th><th>Автосписание (сборы), шт</th><th>Списано (брак), шт</th><th>Текущий остаток, шт</th></tr></thead>
@@ -498,7 +479,6 @@ main>section.on{display:block!important}
 <div id="mixModal"><div class="mx-box" id="mixBox"></div></div>
 <div id="printArea"></div>
 <div id="toastBox"></div>
-
 <script>
 const TABS = ['cal', 'tanks', 'water', 'jour', 'mix', 'stock', 'rules', 'harvest'];
 function setTab(tab) {
@@ -516,51 +496,14 @@ function setTab(tab) {
   if (tab === 'harvest') renderHarvest();
 }
 
-const INITIAL_CAL = [
-  {id:101, date:"2026-10-08", name:"Напитка матов: Бинал Экстра + Витариз + Бактофит", way:"Капля (напитка)", dose:"По схеме напитки", task:"Стартовое заселение кокоса", status:"ФАКТ", amt:5.0},
-  {id:102, date:"2026-10-10", name:"ПОСАДКА РАССАДЫ ХАДЭМАР (TRAY)", way:"Высадка", dose:"928 / 1 216 матов", task:"17 152 растения", status:"ФАКТ", amt:0},
-  {id:103, date:"2026-10-14", name:"Спринталга (0.5 л / 500 л разово)", way:"Капля", dose:"Разово в баке", task:"Стимуляция корнеобразования", status:"ФАКТ", amt:0.5},
-  {id:104, date:"2026-10-18", name:"Юниформ", way:"Капля", dose:"80 / 105 мл", task:"Стартовая защита корня", status:"ФАКТ", amt:0.185},
-  {id:105, date:"2026-10-26", name:"Ниссоран (5 мл / 10 л воды)", way:"Лист (оба зала)", dose:"Оба зала", task:"Блокировка яйцекладки клеща", status:"ФАКТ", amt:0.04},
-  {id:106, date:"2026-11-12", name:"Стрекар (вне плана, корневая)", way:"Капля (корневая)", dose:"540 + 700 мл", task:"Защита корня", status:"ФАКТ", amt:1.24},
-  {id:107, date:"2026-11-21", name:"Бинал Экстра 5% + Бактофит 0,7% + Прилипатель Энергия", way:"Лист (утро)", dose:"По норме", task:"Биозащита листа", status:"ФАКТ", amt:0.054},
-  {id:108, date:"2026-11-23", name:"МИР Кальций Бор + Прилипатель Энергия", way:"Лист (утро)", dose:"30 мл/10 л", task:"Кальциевая плотность", status:"ФАКТ", amt:0.58},
-  {id:109, date:"2026-11-28", name:"Выпуск энтомофагов: Афидиус + Свирский", way:"Заселение", dose:"По норме", task:"Стартовое заселение хищниками", status:"ФАКТ", amt:0},
-  {id:110, date:"2026-11-28", name:"Замес питания №1 (Цветение, Fe EDDHA 6%)", way:"Фертигация", dose:"500 л маточник", task:"Еженедельный замес", status:"ФАКТ", amt:0, tank:true}
-];
+// ПУСТЫЕ МАССИВЫ ДЛЯ КЛИЕНТА
+const INITIAL_CAL = [];
+const INITIAL_STOCK = [];
+const EXTRA_STOCK = [];
+function mergeExtraStock(list) {}
 
-const INITIAL_STOCK = [
-  {id:1, name:"Силиплант", unit:"л", init:1.5, arr:0, fact:0, plan:3.2, price:1100},
-  {id:2, name:"Фловабактерин", unit:"л", init:5.0, arr:0, fact:0, plan:8.5, price:850},
-  {id:3, name:"Бинал Экстра", unit:"л", init:21.0, arr:0, fact:0, plan:9.0, price:920},
-  {id:4, name:"FOLCROP SWEET", unit:"л", init:0.2, arr:0, fact:0, plan:1.5, price:3400},
-  {id:5, name:"Скудо", unit:"л", init:1.0, arr:0, fact:0, plan:2.0, price:2697},
-  {id:6, name:"МИР Кальций Бор", unit:"л", init:2.0, arr:0, fact:0, plan:4.5, price:1850},
-  {id:7, name:"FORCROP K 35", unit:"л", init:1.5, arr:0, fact:0, plan:4.0, price:2100},
-  {id:8, name:"Прилипатель Энергия", unit:"л", init:0.8, arr:5, fact:0, plan:1.2, price:2950},
-  {id:9, name:"Нитрат кальция (свежий)", unit:"кг", init:25.0, arr:0, fact:0, plan:120.0, price:115},
-  {id:10, name:"Нитрат калия (калиевая селитра)", unit:"кг", init:20.0, arr:0, fact:0, plan:85.0, price:175},
-  {id:11, name:"Сульфат калия", unit:"кг", init:50.0, arr:0, fact:0, plan:95.0, price:139},
-  {id:12, name:"Монофосфат калия", unit:"кг", init:50.0, arr:0, fact:0, plan:45.0, price:380},
-  {id:13, name:"Нитрат магния", unit:"кг", init:40.0, arr:0, fact:0, plan:60.0, price:140},
-  {id:14, name:"Сульфат аммония", unit:"кг", init:0.0, arr:0, fact:0, plan:5.0, price:118},
-  {id:15, name:"Хелат Fe 6% (EDDHA)", unit:"кг", init:6.0, arr:0, fact:0, plan:4.5, price:2400},
-  {id:16, name:"Хелат Fe 11% (DTPA)", unit:"кг", init:0.0, arr:0, fact:0, plan:8.0, price:2850},
-  {id:17, name:"Азотная кислота (HNO3)", unit:"л", init:13.0, arr:0, fact:0, plan:65.0, price:53}
-];
+const INITIAL_WATER = [];
 
-const EXTRA_STOCK = [["Аквамарин 15","кг",0,160],["Актара порошок [ЗАПРЕТ: ШМЕЛИ]","кг",0.14,18860],["Актарофит","л",1,3500],["Актелик [ЗАПРЕТ: ШМЕЛИ]","л",0.3,4500],["Актисемо-Л","л",0.3,0],["Аминофол молибден","л",0.7,1100],["Борная кислота","кг",0.1,377],["Вертимек","л",0.6,2700],["Децис [ЗАПРЕТ: ШМЕЛИ]","л",0.08,4300],["Дифломайт","л",0.08,0],["Каратэ зеон [ЗАПРЕТ: ШМЕЛИ]","л",0.1,1298],["Кодафол 7-21-7","л",0.9,0],["Криодез","л",0,326],["Культимар","л",0,2500],["Лебозол кальций форте","л",10,1050],["Луна Транквилити","л",0.1,5900],["Мерпан","кг",0,1125],["Молибдат аммония","кг",0.15,3000],["Ортус","л",0,4000],["Полидон калий плюс","л",7.5,657],["Полидон кальций","л",0,659],["Превикур энерджи","л",0.25,4800],["Радикс Тим форте (Radix Tim Forte+)","л",1,2835],["Райкат старт","л",0,2190],["Ридомил голд","кг",0,3000],["Сигнум","кг",1,8250],["Скор","л",0.01,11550],["SOLUM HORTI (Солюм Орти)","л",1,1650],["Спорекс","л",15,400],["Спринталга (Sprintalga)","л",1,2350],["Сульфат магния","кг",5,55],["Свитч","кг",0,11340],["Теппеки [ЗАПРЕТ: ШМЕЛИ]","кг",0.04,19000],["Топаз","л",0.1,5150],["Трейдос Синерджи","л",1,1267],["Тренер / Trainer","л",1.2,1340],["Ультрекс","л",10,0],["FOLCROP AMIN","л",0.1,1700],["FOLCROP Бор / Фолкроп В","л",0.5,1500],["FOLCROP COMBI","л",0.1,1500],["FORCROP GOLDEN 10-14-4","л",0.6,1870],["FOLCROP SET","л",0,2900],["Фитоверм","л",0.9,1690],["Фитолавин","л",1.1,1490],["FRUITBOOSTER+","л",0.5,3200],["Хелат марганца 13%","кг",1.5,685],["Хелат меди 15%","кг",4,775],["Хелат цинка 15%","кг",1.2,725],["Тельдор ВДГ","кг",0,7275],["Ловушка синяя клеевая","шт",0,0],["Саше Amblyseius cucumeris","шт",0,0],["Афидиус","уп.",0,0],["Свирский","уп.",0,0],["Стрекар (вне плана, учет)","л",1.24,0],["Максифол Рутфарм","л",0,1545],["Юниформ","л",0,0],["Ниссоран","л",0,0],["Бактофит","кг",15,0],["Витариз","л",0,0],["Филлотон","л",0,0],["Витариз Экстра Ж","л",0,1476]];
-function mergeExtraStock(list) {
-  let mx = 0; list.forEach(x => { mx = Math.max(mx, x.id || 0); });
-  EXTRA_STOCK.forEach(e => { if (!list.some(x => x.name === e)) { mx++; list.push({id: mx, name: e, unit: e, init: e, arr: 0, fact: 0, plan: 0, price: e}); } });
-}
-mergeExtraStock(INITIAL_STOCK);
-
-const INITIAL_WATER = [
-  {id:1, date:"2026-11-21", rad:0, z1_ml:280, z1_dr:30, z1_ec:2.00, z1_ph:6.60, z2_ml:280, z2_dr:47, z2_ec:1.90, z2_ph:6.70},
-  {id:2, date:"2026-11-20", rad:149, z1_ml:290, z1_dr:40, z1_ec:1.90, z1_ph:6.70, z2_ml:290, z2_dr:55, z2_ec:1.90, z2_ph:6.70}
-];
-/* --- КОНЕЦ ЧАСТИ 4 --- */
 let calData = [], stockData = [], waterData = [], harvestData = [], customRecipes = [];
 let calFilter = 'ALL', editingWaterId = null, editingHarvestId = null;
 
@@ -639,7 +582,6 @@ function recalculateStockFromCalendar() {
   stockData.forEach(s => { s.fact = Math.round(s.fact * 1000000) / 1000000; });
 }
 
-// ФИЛЬТРАЦИЯ И ОТРИСОВКА ОБРАБОТОК (БЕЗ ЗАМЕСОВ)
 function filterCal(flt) {
   calFilter = flt;
   document.getElementById('btnFltAll').className = flt === 'ALL' ? 'btn btn-sm' : 'btn btn-sec btn-sm';
@@ -738,7 +680,7 @@ function printBrigadierPlan() {
   list.forEach((e, i) => {
     rows += `<tr><td>${i + 1}</td><td><b>${fmtRuDate(e.date)}</b><br><small>${e.status}</small></td><td><b>${escHtml(e.name)}</b><br><small>${escHtml(e.task)}</small></td><td>${escHtml(e.way)}</td><td>${doseHtml(e)}</td><td style="width:90px;"></td></tr>`;
   });
-  const doc = `<h2>Наряд-задание на обработки — Теплица Хадэмар</h2><p style="margin:4px 0 10px;color:#444;">Период: <b>${pLbl}</b> · Распечатано: ${fmtRuDate(todayLocal())}</p>` +
+  const doc = `<h2>Наряд-задание на обработки</h2><p style="margin:4px 0 10px;color:#444;">Период: <b>${pLbl}</b> · Распечатано: ${fmtRuDate(todayLocal())}</p>` +
     `<table><thead><tr><th>№</th><th>Дата</th><th>Препарат / Баковая смесь</th><th>Способ</th><th>Точная дозировка (Зал 1 / Зал 2)</th><th>Отметка бригадира</th></tr></thead><tbody>${rows}</tbody></table>` +
     `<div style="margin-top:24px;display:flex;justify-content:space-between;"><span>Агроном: _______________</span><span>Бригадир: _______________</span></div>`;
   openPrintWindow(doc, 'naryad_obrabotki');
@@ -775,10 +717,9 @@ function printTanksPlan() {
   list.forEach((e, i) => {
     rows += `<tr><td>${i + 1}</td><td><b>${fmtRuDate(e.date)}</b></td><td><b>${escHtml(e.name)}</b></td><td>${doseHtml(e)}</td><td>${e.status}</td><td style="width:80px;"></td></tr>`;
   });
-  openPrintWindow(`<h2>График замесов маточных растворов (1:100) — Хадэмар</h2><table><thead><tr><th>№</th><th>Дата</th><th>Фаза / Замес</th><th>Навеска компонентов (500 л)</th><th>Статус</th><th>Подпись</th></tr></thead><tbody>${rows}</tbody></table>`, 'grafik_zamesov');
+  openPrintWindow(`<h2>График замесов маточных растворов (1:100)</h2><table><thead><tr><th>№</th><th>Дата</th><th>Фаза / Замес</th><th>Навеска компонентов (500 л)</th><th>Статус</th><th>Подпись</th></tr></thead><tbody>${rows}</tbody></table>`, 'grafik_zamesov');
 }
-
-const BASE_RECIPES = {
+  const BASE_RECIPES = {
   f1: { title: "Замесы №1–2: Цветение (Fe 6% EDDHA)", ec: "1.7–1.9", ph: "5.5–5.7", comps: [
     {tank:"Бак А", name:"Нитрат кальция (свежий)", g:25550},{tank:"Бак А", name:"Нитрат калия (калиевая селитра)", g:9220},{tank:"Бак А", name:"Хелат Fe 6% (EDDHA)", g:2304},
     {tank:"Бак Б", name:"Сульфат магния", g:10980},{tank:"Бак Б", name:"Сульфат аммония", g:1140},{tank:"Бак Б", name:"Монофосфат калия", g:6960},{tank:"Бак Б", name:"Сульфат калия", g:6400},
@@ -842,7 +783,6 @@ function renderMix() {
   box.innerHTML = `<div style="font-weight:700;margin-bottom:10px;">${escHtml(rec.title)} · Объем: ${vol} л · Цель EC: ${escHtml(rec.ec)} | pH: ${escHtml(rec.ph)}</div>` + tbl('БАК А', '', A) + tbl('БАК Б', 'tank-b', B) + tbl('КИСЛОТА', 'tank-c', C);
 }
 
-// ПОЛИВ И ДРЕНАЖ
 function calcWaterForm() {
   const rad = parseFloat(document.getElementById('wRad').value) || 0, rh = document.getElementById('radHint');
   if (rad < 300) rh.innerHTML = "<b>Пасмурно (&lt;300 Дж/см²):</b> 2 полива по 70 мл = <b>140 мл/кап.</b> Целевой дренаж 20–30%.";
@@ -883,7 +823,6 @@ function cancelWaterEdit() { editingWaterId = null; document.getElementById('wat
 function deleteWaterRow(id) { waterData = waterData.filter(x => x.id !== id); saveData(); renderWater(); }
 function exportWaterCsv() { let csv = "\uFEFFДата;Радиация;З1 мл;З1 др;З1 EC;З1 pH;З2 мл;З2 др;З2 EC;З2 pH\n"; waterData.forEach(w => { csv += `${w.date};${w.rad};${w.z1_ml};${w.z1_dr};${w.z1_ec};${w.z1_ph};${w.z2_ml};${w.z2_dr};${w.z2_ec};${w.z2_ph}\n`; }); downloadBlob(csv, 'text/csv;charset=utf-8;', 'water.csv'); }
 
-// ЖУРНАЛ И СКЛАД
 function renderJournal() {
   const tb = document.getElementById('jourBody'); if (!tb) return; tb.innerHTML = '';
   calData.filter(e => e.status === 'ФАКТ').sort(cmpDate).reverse().forEach(e => {
@@ -943,7 +882,7 @@ function submitNewStock() {
 function printPurchaseRegistry() {
   renderStock(); const rows = window._defRows || []; if (!rows.length) { toast('Дефицита нет.'); return; }
   let tot = 0, body = ''; rows.forEach((r, i) => { tot += r.sum; body += `<tr><td>${i+1}</td><td>${escHtml(r.name)}</td><td>${escHtml(r.unit)}</td><td class="n">${fmtN(r.have)}</td><td class="n">${fmtN(r.used)}</td><td class="n"><b>${fmtN(r.need)}</b></td><td class="n">${r.price}</td><td class="n">${Math.round(r.sum)}</td></tr>`; });
-  openPrintWindow(`<h2>Реестр закупки (дефицит) — Хадэмар</h2><table><thead><tr><th>№</th><th>Наименование</th><th>Ед.</th><th>Есть</th><th>Нужно</th><th>Докупить</th><th>Цена</th><th>Сумма, ₽</th></tr></thead><tbody>${body}</tbody></table><div style="text-align:right;font-weight:bold;margin-top:10px;">Итого: ${Math.round(tot).toLocaleString('ru-RU')} ₽</div>`, 'reestr_zakupki');
+  openPrintWindow(`<h2>Реестр закупки (дефицит)</h2><table><thead><tr><th>№</th><th>Наименование</th><th>Ед.</th><th>Есть</th><th>Нужно</th><th>Докупить</th><th>Цена</th><th>Сумма, ₽</th></tr></thead><tbody>${body}</tbody></table><div style="text-align:right;font-weight:bold;margin-top:10px;">Итого: ${Math.round(tot).toLocaleString('ru-RU')} ₽</div>`, 'reestr_zakupki');
 }
 function exportPurchaseRegistryCsv() { renderStock(); const rows = window._defRows || []; if (!rows.length) return; let csv = '\uFEFFНаименование;Ед.;Закупить;Цена;Сумма\n'; rows.forEach(r => { csv += `"${r.name}";${r.unit};${r3(r.need)};${r.price};${Math.round(r.sum)}\n`; }); downloadBlob(csv, 'text/csv;charset=utf-8;', 'purchase.csv'); }
 
@@ -979,18 +918,8 @@ function toggleCalStatus(id) { const e = calData.find(x => x.id === id); if (!e)
 function deleteCalEvent(id) { calData = calData.filter(x => x.id !== id); recalculateStockFromCalendar(); saveData(); renderCal(); renderTanks(); renderStock(); }
 function exportCalCsv() { let csv = "\uFEFFДата;Операция;Способ;Дозировка;Статус\n"; getFilteredTreatments().forEach(e => { csv += `${e.date};"${e.name}";"${e.way}";"${doseText(e)}";${e.status}\n`; }); downloadBlob(csv, 'text/csv;charset=utf-8;', 'treatments.csv'); }
 
-// ===== УЧЁТ УРОЖАЯ, КОНТРАГЕНТЫ (ТАБРИС/РЫНОК/ОТСРОЧКА 8 ДН.) И СКЛАД ТАРЫ =====
-let clientsData = ["Сеть Табрис", "Рынок"];
-let tareData = {
-  items: [
-    {id: "k100", name: "Коррекс 100 г", init: 0},
-    {id: "k200", name: "Коррекс 200 г", init: 0},
-    {id: "k250", name: "Коррекс 250 г", init: 0},
-    {id: "k500", name: "Коррекс 500 г", init: 0},
-    {id: "box", name: "Гофролоток / Ящик", init: 0}
-  ],
-  moves: []
-};
+let clientsData = ["Поставщик 1", "Поставщик 2"];
+let tareData = { items: [], moves: [] };
 
 function initHarvestAndTare() {
   try { const cl = JSON.parse(localStorage.getItem('hdm_clients_v1')); if (Array.isArray(cl) && cl.length) clientsData = cl; } catch(e) {}
@@ -1019,7 +948,7 @@ function fillClientSelects() {
 }
 
 function addNewClientPrompt() {
-  const nm = prompt('Введите название нового контрагента (сети или покупателя):');
+  const nm = prompt('Введите название нового контрагента:');
   if (nm && nm.trim()) {
     const clean = nm.trim();
     if (!clientsData.includes(clean)) clientsData.push(clean);
@@ -1029,11 +958,7 @@ function addNewClientPrompt() {
   }
 }
 
-function getPlantsByObj(obj) {
-  if (/Зал 1/.test(obj)) return 7424;
-  if (/Зал 2/.test(obj)) return 9728;
-  return 17152;
-}
+function getPlantsByObj(obj) { return 17152; }
 
 function calcHarvestForm() {
   const k100 = parseInt(document.getElementById('hK100').value, 10) || 0;
@@ -1056,7 +981,7 @@ function calcHarvestForm() {
 function saveHarvest() {
   const date = document.getElementById('hDate').value || todayLocal();
   const obj = document.getElementById('hObj').value;
-  const client = document.getElementById('hClient').value || 'Сеть Табрис';
+  const client = document.getElementById('hClient').value || 'Поставщик 1';
   const k100 = parseInt(document.getElementById('hK100').value, 10) || 0;
   const k200 = parseInt(document.getElementById('hK200').value, 10) || 0;
   const k250 = parseInt(document.getElementById('hK250').value, 10) || 0;
@@ -1095,8 +1020,8 @@ function editHarvest(id) {
   editingHarvestId = id;
   document.getElementById('hFormTitle').textContent = '✏️ Редактирование записи за ' + r.date;
   document.getElementById('hDate').value = r.date;
-  document.getElementById('hObj').value = r.obj || 'Оба зала (17 152 куста)';
-  document.getElementById('hClient').value = r.client || 'Сеть Табрис';
+  document.getElementById('hObj').value = r.obj || 'Оба зала';
+  document.getElementById('hClient').value = r.client || 'Поставщик 1';
   document.getElementById('hK100').value = r.k100 || 0;
   document.getElementById('hK200').value = r.k200 || 0;
   document.getElementById('hK250').value = r.k250 || 0;
@@ -1216,7 +1141,7 @@ function saveTareMove() {
   saveHarvestAndTare(); renderTareStock(); toast('Движение тары записано!');
 }
 function addCustomTarePrompt() {
-  const nm = prompt('Название новой позиции тары (например: Этикетка Хадэмар или Пинетка 1 кг):');
+  const nm = prompt('Название новой позиции тары:');
   if (nm && nm.trim()) {
     tareData.items.push({id: 't_' + Date.now(), name: nm.trim(), init: 0});
     saveHarvestAndTare(); renderTareStock();
@@ -1251,7 +1176,7 @@ function printHarvestRegistry() {
     const k1 = r.kg1 !== undefined ? r.kg1 : ((r.z1 || 0) + (r.z2 || 0)); tot += (r.totalMoney || 0);
     rows += `<tr><td>${i+1}</td><td>${fmtRuDate(r.date)}</td><td>${escHtml(r.client||'—')}</td><td>${k1.toFixed(2)} кг</td><td>${(r.kg2||0).toFixed(2)} кг</td><td>${(r.retKg||0).toFixed(2)} кг</td><td class="n">${Math.round(r.totalMoney||0)} ₽</td><td>${r.payForm||''} (${r.paid?'Оплачено':'Долг'})</td></tr>`;
   });
-  openPrintWindow(`<h2>Реестр отгрузок ягоды — Хадэмар</h2><table><thead><tr><th>№</th><th>Дата</th><th>Контрагент</th><th>1 сорт</th><th>2 сорт</th><th>Возврат</th><th>Сумма</th><th>Оплата</th></tr></thead><tbody>${rows}</tbody></table><div style="text-align:right;font-weight:bold;margin-top:10px;">Итого: ${Math.round(tot).toLocaleString('ru-RU')} ₽</div>`, 'reestr_otgruzok');
+  openPrintWindow(`<h2>Реестр отгрузок ягоды</h2><table><thead><tr><th>№</th><th>Дата</th><th>Контрагент</th><th>1 сорт</th><th>2 сорт</th><th>Возврат</th><th>Сумма</th><th>Оплата</th></tr></thead><tbody>${rows}</tbody></table><div style="text-align:right;font-weight:bold;margin-top:10px;">Итого: ${Math.round(tot).toLocaleString('ru-RU')} ₽</div>`, 'reestr_otgruzok');
 }
 
 function printTarePurchaseRegistry() {
@@ -1262,7 +1187,7 @@ function printTarePurchaseRegistry() {
     const it = tareData.items.find(x => x.id === m.itemId);
     rows += `<tr><td>${i+1}</td><td>${fmtRuDate(m.date)}</td><td><b>${escHtml(it ? it.name : m.itemId)}</b></td><td class="n">${m.qty} шт.</td><td>${escHtml(m.note || '—')}</td></tr>`;
   });
-  openPrintWindow(`<h2>Реестр закупки тары и коррексов — Хадэмар</h2><table><thead><tr><th>№</th><th>Дата</th><th>Наименование тары</th><th>Количество</th><th>Поставщик / Примечание</th></tr></thead><tbody>${rows}</tbody></table>`, 'reestr_zakupki_tary');
+  openPrintWindow(`<h2>Реестр закупки тары и коррексов</h2><table><thead><tr><th>№</th><th>Дата</th><th>Наименование тары</th><th>Количество</th><th>Поставщик / Примечание</th></tr></thead><tbody>${rows}</tbody></table>`, 'reestr_zakupki_tary');
 }
 
 function exportHarvestCsv() {
@@ -1277,7 +1202,7 @@ function copyAgroDailyReport() {
   const trs = calData.filter(x => x.date === dt && x.status === 'ФАКТ');
   const hvs = harvestData.filter(x => x.date === dt);
   let k1 = 0, k2 = 0, rev = 0; hvs.forEach(r => { k1 += (r.kg1||0); k2 += (r.kg2||0); rev += (r.totalMoney||0); });
-  const txt = `📊 Сводка агронома Хадэмар (${fmtRuDate(dt)}):\n` +
+  const txt = `📊 Сводка агронома (${fmtRuDate(dt)}):\n` +
     (w ? `• Полив: З1 ${w.z1_ml}мл (EC ${w.z1_ec}, pH ${w.z1_ph}), З2 ${w.z2_ml}мл (EC ${w.z2_ec}, pH ${w.z2_ph})\n` : '') +
     `• Обработки/замесы: ${trs.length ? trs.map(x => x.name).join(', ') : 'не проводились'}\n` +
     `• Сбор и отгрузка: 1 сорт — ${k1.toFixed(1)} кг, 2 сорт — ${k2.toFixed(1)} кг (Выручка: ${Math.round(rev).toLocaleString('ru-RU')} ₽)`;
